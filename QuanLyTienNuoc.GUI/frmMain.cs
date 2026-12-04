@@ -20,8 +20,11 @@ public partial class frmMain : Form
     public frmMain()
     {
         InitializeComponent();
+        pnlSidebar.Tag = "theme-skip";
+        flpMenu.SizeChanged += (_, _) => CapNhatKichThuocMenuSidebar();
         UiHelper.StyleButton(btnDoiMatKhau, Color.FromArgb(30, 41, 59));
         UiHelper.StyleButton(btnDangXuat, Color.FromArgb(153, 27, 27));
+        UiHelper.StyleThemeToggleButton(btnToggleTheme);
     }
 
     private void frmMain_Load(object? sender, EventArgs e)
@@ -39,6 +42,7 @@ public partial class frmMain : Form
         CapNhatDongHo();
 
         KhoiTaoMenuPhanQuyen(user.VaiTro);
+        ApDungThemeToanForm();
     }
 
     /// <summary>
@@ -113,7 +117,35 @@ public partial class frmMain : Form
         }
 
         flpMenu.ResumeLayout();
+        CapNhatKichThuocMenuSidebar();
         HienThiTrangChu(btnHome);
+    }
+
+    private int LayChieuRongItemMenu() =>
+        Math.Max(220, flpMenu.ClientSize.Width - flpMenu.Padding.Horizontal - 2);
+
+    private void CapNhatKichThuocMenuSidebar()
+    {
+        int itemWidth = LayChieuRongItemMenu();
+        foreach (Control ctrl in flpMenu.Controls)
+        {
+            if (ctrl is Label lbl)
+            {
+                lbl.Width = Math.Max(180, itemWidth - lbl.Margin.Horizontal);
+            }
+            else if (ctrl is Button btn)
+            {
+                btn.Width = itemWidth;
+            }
+        }
+
+        int bottomWidth = Math.Max(200, pnlSidebarBottom.ClientSize.Width - pnlSidebarBottom.Padding.Horizontal);
+        btnDoiMatKhau.Width = bottomWidth;
+        btnDangXuat.Width = bottomWidth;
+
+        int brandWidth = Math.Max(200, pnlBrand.ClientSize.Width - pnlBrand.Padding.Horizontal);
+        lblCurrentUser.Width = brandWidth;
+        lblCurrentRole.Width = brandWidth;
     }
 
     private void ThemNhanNhom(string tieuDeNhom)
@@ -122,12 +154,14 @@ public partial class frmMain : Form
         {
             Text = tieuDeNhom,
             AutoSize = false,
-            Width = 240,
-            Height = 28,
+            AutoEllipsis = true,
+            UseMnemonic = false,
+            Width = Math.Max(180, LayChieuRongItemMenu() - 4),
+            Height = LogicalToDeviceUnits(28),
             Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold),
             ForeColor = Color.FromArgb(148, 163, 184),
             TextAlign = ContentAlignment.BottomLeft,
-            Margin = new Padding(4, 10, 0, 4)
+            Margin = new Padding(4, LogicalToDeviceUnits(10), 0, LogicalToDeviceUnits(4))
         };
         flpMenu.Controls.Add(lbl);
     }
@@ -137,15 +171,17 @@ public partial class frmMain : Form
         var btn = new Button
         {
             Text = text,
-            Width = 242,
-            Height = 40,
+            AutoEllipsis = true,
+            UseMnemonic = false,
+            Width = LayChieuRongItemMenu(),
+            Height = LogicalToDeviceUnits(42),
             FlatStyle = FlatStyle.Flat,
             BackColor = UiHelper.SidebarBg,
             ForeColor = Color.FromArgb(226, 232, 240),
             Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Regular),
             TextAlign = ContentAlignment.MiddleLeft,
-            Padding = new Padding(12, 0, 0, 0),
-            Margin = new Padding(0, 2, 0, 2),
+            Padding = new Padding(12, 0, 10, 0),
+            Margin = new Padding(0, LogicalToDeviceUnits(2), 0, LogicalToDeviceUnits(2)),
             Cursor = Cursors.Hand
         };
         btn.FlatAppearance.BorderSize = 0;
@@ -169,9 +205,13 @@ public partial class frmMain : Form
             btn.Font = new Font("Segoe UI Semibold", 9.5F, active ? FontStyle.Bold : FontStyle.Regular);
         }
 
+        Color sidebarBtnBg = ThemeManager.IsDarkMode
+            ? ThemeManager.DarkSidebarButtonBg
+            : ThemeManager.LightSidebarButtonBg;
+
         btnDoiMatKhau.BackColor = ReferenceEquals(selectedBtn, btnDoiMatKhau)
             ? UiHelper.SidebarActive
-            : Color.FromArgb(30, 41, 59);
+            : sidebarBtnBg;
     }
 
     /// <summary>
@@ -195,9 +235,11 @@ public partial class frmMain : Form
         childForm.FormBorderStyle = FormBorderStyle.None;
         childForm.Dock = DockStyle.Fill;
 
+        ThemeManager.ApplyTheme(childForm);
         pnlContent.Controls.Add(childForm);
         pnlContent.Tag = childForm;
         childForm.Show();
+        ThemeManager.ApplyTheme(childForm);
     }
 
     public void DieuHuongTuDashboard(string routeKey)
@@ -223,7 +265,108 @@ public partial class frmMain : Form
 
     private void HienThiTrangChu(Button btnHome)
     {
-        MoFormCon(new frmDashboard(), btnHome, "BẢNG ĐIỀU HÀNH TRỰC TUYẾN");
+        if (_activeChildForm != null)
+        {
+            _activeChildForm.Close();
+            _activeChildForm.Dispose();
+            _activeChildForm = null;
+        }
+
+        pnlContent.Controls.Clear();
+        DanhDauNutDangChon(btnHome);
+        lblPageTitle.Text = "TỔNG QUAN HỆ THỐNG";
+
+        var user = UserSession.CurrentUser!;
+        var card = new Panel
+        {
+            BackColor = Color.White,
+            Location = new Point(28, 28),
+            Size = new Size(880, 340),
+            Padding = new Padding(28),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+        };
+
+        var lblWelcome = new Label
+        {
+            AutoSize = true,
+            Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+            ForeColor = ThemeManager.LightTextDark,
+            Location = new Point(28, 24),
+            Text = $"Xin chào, {user.HoTen}!"
+        };
+
+        string moTaQuyen = user.VaiTro switch
+        {
+            AppConstants.VaiTro.Admin =>
+                "• Quản lý tài khoản Người dùng & Phân quyền 4 vai trò\r\n" +
+                "• Quản lý danh mục Tuyến đọc & Bảng giá nước bậc thang (VAT / BVMT)\r\n" +
+                "• Xem Báo cáo thống kê Doanh thu, Danh sách Nợ quá hạn & Nhật ký hệ thống (Audit Log)\r\n" +
+                "• Chạy Kiểm thử tự động xác minh công thức bậc thang TinhTienNuocBLL",
+            AppConstants.VaiTro.GhiChiSo =>
+                "• Xem và In sổ ghi chỉ số giấy cho các Tuyến đọc được phân công\r\n" +
+                "• Nhập nhanh Chỉ số nước hàng tháng bằng phím Enter nhảy dòng tự động",
+            AppConstants.VaiTro.KeToan =>
+                "• Quản lý hồ sơ Khách hàng, Đồng hồ nước và Lập biên bản Thay đồng hồ giữa kỳ\r\n" +
+                "• Mở / Chốt Kỳ ghi chỉ số, Kiểm duyệt Chỉ số nước bất thường (đối chiếu 3 kỳ trước)\r\n" +
+                "• Tính tiền nước bậc thang, Phát hành Hóa đơn hàng loạt, In hóa đơn & Hủy hóa đơn chưa thu",
+            AppConstants.VaiTro.ThuNgan =>
+                "• Tra cứu công nợ trực tiếp từ vw_DanhSachCongNo (tô đỏ các hóa đơn quá hạn)\r\n" +
+                "• Thu tiền trọn gói 1 lần qua sp_ThuTienHoaDon (chống thu trùng mạng LAN) & In biên nhận\r\n" +
+                "• Lọc danh sách nợ quá hạn theo tuyến đọc và In danh sách nhắc nợ / ngừng cấp nước",
+            _ => string.Empty
+        };
+
+        var lblDesc = new Label
+        {
+            Font = new Font("Segoe UI", 10.5F),
+            ForeColor = Color.FromArgb(51, 65, 85),
+            Location = new Point(30, 68),
+            Size = new Size(810, 230),
+            Text = $"Bạn đang đăng nhập với phân quyền: {user.TenVaiTro}\r\n\r\n" +
+                   $"Các chức năng nghiệp vụ sẵn sàng trên thanh menu bên trái:\r\n{moTaQuyen}"
+        };
+
+        card.Controls.Add(lblDesc);
+        card.Controls.Add(lblWelcome);
+        pnlContent.Controls.Add(card);
+        ThemeManager.ApplyTheme(pnlContent);
+    }
+
+    private void ApDungThemeToanForm()
+    {
+        ThemeManager.ApplyTheme(this);
+        ApDungThemeSidebar();
+        UiHelper.StyleThemeToggleButton(btnToggleTheme);
+
+        if (_activeChildForm != null && !_activeChildForm.IsDisposed)
+        {
+            ThemeManager.ApplyTheme(_activeChildForm);
+        }
+    }
+
+    private void ApDungThemeSidebar()
+    {
+        Color sidebarPanelBg = ThemeManager.IsDarkMode
+            ? ThemeManager.DarkSidebarPanelBg
+            : ThemeManager.LightSidebarPanelBg;
+
+        pnlSidebar.BackColor = UiHelper.SidebarBg;
+        flpMenu.BackColor = UiHelper.SidebarBg;
+        pnlBrand.BackColor = sidebarPanelBg;
+        pnlSidebarBottom.BackColor = sidebarPanelBg;
+
+        foreach (var btn in _sidebarButtons)
+        {
+            btn.FlatAppearance.MouseOverBackColor = UiHelper.SidebarHover;
+        }
+
+        DanhDauNutDangChon(_activeMenuButton);
+    }
+
+    private void btnToggleTheme_Click(object? sender, EventArgs e)
+    {
+        ThemeManager.ToggleTheme();
+        ApDungThemeToanForm();
     }
 
     private void btnDoiMatKhau_Click(object? sender, EventArgs e)
