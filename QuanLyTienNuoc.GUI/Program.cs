@@ -18,7 +18,7 @@ internal static class Program
             var sb = new StringBuilder();
             sb.AppendLine(KiemThuTinhTienNuocBLL.XuatBaoCaoVanBan(out bool bllPassed));
 
-            sb.AppendLine("=== KIỂM TRA KHỞI TẠO DESIGNER (INITIALIZECOMPONENT) TOÀN BỘ 16 FORM ===");
+            sb.AppendLine("=== KIỂM TRA KHỞI TẠO DESIGNER (INITIALIZECOMPONENT) TOÀN BỘ 28 FORM & DIALOG ===");
             bool designerPassed = true;
             Func<Form>[] formFactories =
             [
@@ -28,13 +28,20 @@ internal static class Program
                 () => new frmDashboard(),
                 () => new frmDoiMatKhau(),
                 () => new frmNguoiDung(),
+                () => new frmNguoiDungDialog(),
                 () => new frmNhatKyHeThong(),
                 () => new frmTuyenDoc(),
+                () => new frmTuyenDocDialog(),
                 () => new frmBangGia(),
+                () => new frmBangGiaDialog(),
                 () => new frmKhachHang(),
+                () => new frmKhachHangDialog(),
                 () => new frmDongHoNuoc(),
+                () => new frmDongHoNuocDialog(),
                 () => new frmThayDongHo(),
+                () => new frmThayDongHoDialog(),
                 () => new frmKyGhiChiSo(),
+                () => new frmKyGhiChiSoDialog(),
                 () => new frmGhiChiSo(),
                 () => new frmDuyetChiSo(),
                 () => new frmTinhTienHoaDon(),

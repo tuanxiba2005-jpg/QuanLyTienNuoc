@@ -34,11 +34,14 @@ partial class frmTinhTienHoaDon
         txtLyDoHuy = new TextBox();
         btnHuyHoaDon = new Button();
         pnlCenter = new Panel();
+        pnlTableCard = new Panel();
         dgvHoaDon = new DataGridView();
+        pagination = new PaginationControl();
         pnlTop.SuspendLayout();
         pnlSummary.SuspendLayout();
         pnlBottom.SuspendLayout();
         pnlCenter.SuspendLayout();
+        pnlTableCard.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvHoaDon).BeginInit();
         SuspendLayout();
 
@@ -174,15 +177,26 @@ partial class frmTinhTienHoaDon
 
         // pnlCenter
         pnlCenter.BackColor = Color.FromArgb(241, 245, 249);
-        pnlCenter.Controls.Add(dgvHoaDon);
+        pnlCenter.Controls.Add(pnlTableCard);
         pnlCenter.Dock = DockStyle.Fill;
         pnlCenter.Padding = new Padding(12);
+
+        // pnlTableCard
+        pnlTableCard.BackColor = Color.White;
+        pnlTableCard.Controls.Add(dgvHoaDon);
+        pnlTableCard.Controls.Add(pagination);
+        pnlTableCard.Dock = DockStyle.Fill;
 
         // dgvHoaDon
         dgvHoaDon.Dock = DockStyle.Fill;
         dgvHoaDon.SelectionChanged += dgvHoaDon_SelectionChanged;
         dgvHoaDon.CellDoubleClick += dgvHoaDon_CellDoubleClick;
         dgvHoaDon.CellFormatting += dgvHoaDon_CellFormatting;
+        dgvHoaDon.ColumnHeaderMouseClick += dgvHoaDon_ColumnHeaderMouseClick;
+
+        // pagination
+        pagination.Dock = DockStyle.Bottom;
+        pagination.PageChanged += pagination_PageChanged;
 
         // frmTinhTienHoaDon
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -204,6 +218,7 @@ partial class frmTinhTienHoaDon
         pnlBottom.ResumeLayout(false);
         pnlBottom.PerformLayout();
         pnlCenter.ResumeLayout(false);
+        pnlTableCard.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)dgvHoaDon).EndInit();
         ResumeLayout(false);
     }
@@ -227,5 +242,7 @@ partial class frmTinhTienHoaDon
     private TextBox txtLyDoHuy;
     private Button btnHuyHoaDon;
     private Panel pnlCenter;
+    private Panel pnlTableCard;
     private DataGridView dgvHoaDon;
+    private PaginationControl pagination;
 }

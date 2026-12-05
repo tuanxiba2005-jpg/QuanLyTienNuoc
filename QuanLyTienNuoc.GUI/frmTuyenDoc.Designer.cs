@@ -15,7 +15,8 @@ partial class frmTuyenDoc
 
     private void InitializeComponent()
     {
-        pnlFilter = new Panel();
+        pnlToolbar = new Panel();
+        flpFilterLeft = new FlowLayoutPanel();
         lblTim = new Label();
         txtTimKiem = new TextBox();
         lblLocNV = new Label();
@@ -24,239 +25,190 @@ partial class frmTuyenDoc
         cboLocTrangThai = new ComboBox();
         btnTimKiem = new Button();
         btnTaiLai = new Button();
-        pnlRight = new Panel();
-        lblFormTitle = new Label();
-        lblMaTuyen = new Label();
-        txtMaTuyen = new TextBox();
-        lblTenTuyen = new Label();
-        txtTenTuyen = new TextBox();
-        lblKhuVuc = new Label();
-        txtKhuVuc = new TextBox();
-        lblNVPhuTrach = new Label();
-        cboNVPhuTrach = new ComboBox();
-        chkTrangThai = new CheckBox();
-        btnNhapMoi = new Button();
-        btnThem = new Button();
-        btnCapNhat = new Button();
+        flpActionsRight = new FlowLayoutPanel();
+        btnThemMoi = new Button();
+        btnSua = new Button();
         btnNgungKichHoat = new Button();
-        pnlGridWrap = new Panel();
+        btnXuatExcel = new Button();
+        pnlContentWrap = new Panel();
+        pnlTableCard = new Panel();
         dgvTuyenDoc = new DataGridView();
-        lblTongSo = new Label();
-        pnlFilter.SuspendLayout();
-        pnlRight.SuspendLayout();
-        pnlGridWrap.SuspendLayout();
+        pagination = new PaginationControl();
+        pnlToolbar.SuspendLayout();
+        flpFilterLeft.SuspendLayout();
+        flpActionsRight.SuspendLayout();
+        pnlContentWrap.SuspendLayout();
+        pnlTableCard.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvTuyenDoc).BeginInit();
         SuspendLayout();
 
-        // pnlFilter
-        pnlFilter.BackColor = Color.White;
-        pnlFilter.Controls.Add(btnTaiLai);
-        pnlFilter.Controls.Add(btnTimKiem);
-        pnlFilter.Controls.Add(cboLocTrangThai);
-        pnlFilter.Controls.Add(lblLocTrangThai);
-        pnlFilter.Controls.Add(cboLocNV);
-        pnlFilter.Controls.Add(lblLocNV);
-        pnlFilter.Controls.Add(txtTimKiem);
-        pnlFilter.Controls.Add(lblTim);
-        pnlFilter.Dock = DockStyle.Top;
-        pnlFilter.Height = 62;
+        // pnlToolbar
+        pnlToolbar.BackColor = Color.White;
+        pnlToolbar.Controls.Add(flpFilterLeft);
+        pnlToolbar.Controls.Add(flpActionsRight);
+        pnlToolbar.Dock = DockStyle.Top;
+        pnlToolbar.Height = 64;
+        pnlToolbar.Padding = new Padding(14, 12, 14, 10);
 
-        // lblTim
+        // flpFilterLeft
+        flpFilterLeft.AutoSize = true;
+        flpFilterLeft.Dock = DockStyle.Left;
+        flpFilterLeft.FlowDirection = FlowDirection.LeftToRight;
+        flpFilterLeft.WrapContents = false;
+
         lblTim.AutoSize = true;
-        lblTim.Font = new Font("Segoe UI", 9.5F);
-        lblTim.Location = new Point(14, 21);
+        lblTim.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
+        lblTim.ForeColor = Color.FromArgb(51, 65, 85);
+        lblTim.Margin = new Padding(0, 8, 6, 0);
         lblTim.Text = "Từ khóa:";
 
-        // txtTimKiem
         txtTimKiem.Font = new Font("Segoe UI", 9.5F);
-        txtTimKiem.Location = new Point(76, 17);
+        txtTimKiem.Margin = new Padding(0, 4, 10, 0);
         txtTimKiem.PlaceholderText = "Mã tuyến, tên tuyến, khu vực...";
-        txtTimKiem.Size = new Size(190, 25);
+        txtTimKiem.Size = new Size(170, 25);
         txtTimKiem.KeyDown += txtTimKiem_KeyDown;
 
-        // lblLocNV
         lblLocNV.AutoSize = true;
-        lblLocNV.Font = new Font("Segoe UI", 9.5F);
-        lblLocNV.Location = new Point(280, 21);
+        lblLocNV.Font = new Font("Segoe UI", 9.25F);
+        lblLocNV.ForeColor = Color.FromArgb(51, 65, 85);
+        lblLocNV.Margin = new Padding(0, 8, 5, 0);
         lblLocNV.Text = "NV ghi số:";
 
-        // cboLocNV
         cboLocNV.DropDownStyle = ComboBoxStyle.DropDownList;
         cboLocNV.Font = new Font("Segoe UI", 9.5F);
-        cboLocNV.Location = new Point(350, 17);
-        cboLocNV.Size = new Size(175, 25);
+        cboLocNV.Margin = new Padding(0, 4, 10, 0);
+        cboLocNV.Size = new Size(155, 25);
         cboLocNV.SelectedIndexChanged += Filter_Changed;
 
-        // lblLocTrangThai
         lblLocTrangThai.AutoSize = true;
-        lblLocTrangThai.Font = new Font("Segoe UI", 9.5F);
-        lblLocTrangThai.Location = new Point(538, 21);
-        lblLocTrangThai.Text = "Trạng thái:";
+        lblLocTrangThai.Font = new Font("Segoe UI", 9.25F);
+        lblLocTrangThai.ForeColor = Color.FromArgb(51, 65, 85);
+        lblLocTrangThai.Margin = new Padding(0, 8, 5, 0);
+        lblLocTrangThai.Text = "TT:";
 
-        // cboLocTrangThai
         cboLocTrangThai.DropDownStyle = ComboBoxStyle.DropDownList;
         cboLocTrangThai.Font = new Font("Segoe UI", 9.5F);
-        cboLocTrangThai.Location = new Point(608, 17);
-        cboLocTrangThai.Size = new Size(135, 25);
+        cboLocTrangThai.Margin = new Padding(0, 4, 10, 0);
+        cboLocTrangThai.Size = new Size(125, 25);
         cboLocTrangThai.SelectedIndexChanged += Filter_Changed;
 
-        // btnTimKiem
-        btnTimKiem.Location = new Point(756, 15);
-        btnTimKiem.Size = new Size(96, 30);
+        btnTimKiem.AutoSize = true;
+        btnTimKiem.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btnTimKiem.Margin = new Padding(0, 1, 6, 0);
+        btnTimKiem.MinimumSize = new Size(80, 34);
+        btnTimKiem.Padding = new Padding(10, 0, 10, 0);
         btnTimKiem.Text = "Tìm kiếm";
         btnTimKiem.Click += btnTimKiem_Click;
 
-        // btnTaiLai
-        btnTaiLai.Location = new Point(860, 15);
-        btnTaiLai.Size = new Size(92, 30);
+        btnTaiLai.AutoSize = true;
+        btnTaiLai.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btnTaiLai.Margin = new Padding(0, 1, 0, 0);
+        btnTaiLai.MinimumSize = new Size(74, 34);
+        btnTaiLai.Padding = new Padding(10, 0, 10, 0);
         btnTaiLai.Text = "Tải lại";
         btnTaiLai.Click += btnTaiLai_Click;
 
-        // pnlRight
-        pnlRight.BackColor = Color.White;
-        pnlRight.Controls.Add(btnNgungKichHoat);
-        pnlRight.Controls.Add(btnCapNhat);
-        pnlRight.Controls.Add(btnThem);
-        pnlRight.Controls.Add(btnNhapMoi);
-        pnlRight.Controls.Add(chkTrangThai);
-        pnlRight.Controls.Add(cboNVPhuTrach);
-        pnlRight.Controls.Add(lblNVPhuTrach);
-        pnlRight.Controls.Add(txtKhuVuc);
-        pnlRight.Controls.Add(lblKhuVuc);
-        pnlRight.Controls.Add(txtTenTuyen);
-        pnlRight.Controls.Add(lblTenTuyen);
-        pnlRight.Controls.Add(txtMaTuyen);
-        pnlRight.Controls.Add(lblMaTuyen);
-        pnlRight.Controls.Add(lblFormTitle);
-        pnlRight.Dock = DockStyle.Right;
-        pnlRight.Width = 350;
+        flpFilterLeft.Controls.Add(lblTim);
+        flpFilterLeft.Controls.Add(txtTimKiem);
+        flpFilterLeft.Controls.Add(lblLocNV);
+        flpFilterLeft.Controls.Add(cboLocNV);
+        flpFilterLeft.Controls.Add(lblLocTrangThai);
+        flpFilterLeft.Controls.Add(cboLocTrangThai);
+        flpFilterLeft.Controls.Add(btnTimKiem);
+        flpFilterLeft.Controls.Add(btnTaiLai);
 
-        // lblFormTitle
-        lblFormTitle.AutoSize = true;
-        lblFormTitle.Font = new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold);
-        lblFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        lblFormTitle.Location = new Point(18, 16);
-        lblFormTitle.Text = "THÔNG TIN TUYẾN ĐỌC";
+        // flpActionsRight
+        flpActionsRight.AutoSize = true;
+        flpActionsRight.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        flpActionsRight.Dock = DockStyle.Right;
+        flpActionsRight.FlowDirection = FlowDirection.LeftToRight;
+        flpActionsRight.WrapContents = false;
 
-        // lblMaTuyen
-        lblMaTuyen.AutoSize = true;
-        lblMaTuyen.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-        lblMaTuyen.Location = new Point(18, 52);
-        lblMaTuyen.Text = "Mã tuyến đọc (*) (VD: T03)";
+        btnThemMoi.AutoSize = true;
+        btnThemMoi.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btnThemMoi.Margin = new Padding(0, 1, 8, 0);
+        btnThemMoi.MinimumSize = new Size(110, 34);
+        btnThemMoi.Padding = new Padding(12, 0, 12, 0);
+        btnThemMoi.Text = "+ Thêm mới";
+        btnThemMoi.Click += btnThemMoi_Click;
 
-        // txtMaTuyen
-        txtMaTuyen.CharacterCasing = CharacterCasing.Upper;
-        txtMaTuyen.Font = new Font("Segoe UI", 9.5F);
-        txtMaTuyen.Location = new Point(18, 72);
-        txtMaTuyen.Size = new Size(310, 25);
+        btnSua.AutoSize = true;
+        btnSua.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btnSua.Margin = new Padding(0, 1, 8, 0);
+        btnSua.MinimumSize = new Size(84, 34);
+        btnSua.Padding = new Padding(12, 0, 12, 0);
+        btnSua.Text = "✏️ Sửa";
+        btnSua.Click += btnSua_Click;
 
-        // lblTenTuyen
-        lblTenTuyen.AutoSize = true;
-        lblTenTuyen.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-        lblTenTuyen.Location = new Point(18, 110);
-        lblTenTuyen.Text = "Tên tuyến đọc (*)";
-
-        // txtTenTuyen
-        txtTenTuyen.Font = new Font("Segoe UI", 9.5F);
-        txtTenTuyen.Location = new Point(18, 130);
-        txtTenTuyen.Size = new Size(310, 25);
-
-        // lblKhuVuc
-        lblKhuVuc.AutoSize = true;
-        lblKhuVuc.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-        lblKhuVuc.Location = new Point(18, 168);
-        lblKhuVuc.Text = "Khu vực địa bàn";
-
-        // txtKhuVuc
-        txtKhuVuc.Font = new Font("Segoe UI", 9.5F);
-        txtKhuVuc.Location = new Point(18, 188);
-        txtKhuVuc.Size = new Size(310, 25);
-
-        // lblNVPhuTrach
-        lblNVPhuTrach.AutoSize = true;
-        lblNVPhuTrach.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-        lblNVPhuTrach.Location = new Point(18, 226);
-        lblNVPhuTrach.Text = "Nhân viên ghi chỉ số phụ trách";
-
-        // cboNVPhuTrach
-        cboNVPhuTrach.DropDownStyle = ComboBoxStyle.DropDownList;
-        cboNVPhuTrach.Font = new Font("Segoe UI", 9.5F);
-        cboNVPhuTrach.Location = new Point(18, 246);
-        cboNVPhuTrach.Size = new Size(310, 25);
-
-        // chkTrangThai
-        chkTrangThai.AutoSize = true;
-        chkTrangThai.Checked = true;
-        chkTrangThai.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-        chkTrangThai.ForeColor = Color.FromArgb(22, 163, 74);
-        chkTrangThai.Location = new Point(18, 286);
-        chkTrangThai.Text = "Tuyến đọc đang hoạt động";
-
-        // btnNhapMoi
-        btnNhapMoi.Location = new Point(18, 326);
-        btnNhapMoi.Size = new Size(150, 38);
-        btnNhapMoi.Text = "Làm mới ô nhập";
-        btnNhapMoi.Click += btnNhapMoi_Click;
-
-        // btnThem
-        btnThem.Location = new Point(178, 326);
-        btnThem.Size = new Size(150, 38);
-        btnThem.Text = "+ Thêm tuyến";
-        btnThem.Click += btnThem_Click;
-
-        // btnCapNhat
-        btnCapNhat.Location = new Point(18, 374);
-        btnCapNhat.Size = new Size(150, 38);
-        btnCapNhat.Text = "Lưu cập nhật";
-        btnCapNhat.Click += btnCapNhat_Click;
-
-        // btnNgungKichHoat
-        btnNgungKichHoat.Location = new Point(178, 374);
-        btnNgungKichHoat.Size = new Size(150, 38);
-        btnNgungKichHoat.Text = "Ngừng hoạt động";
+        btnNgungKichHoat.AutoSize = true;
+        btnNgungKichHoat.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btnNgungKichHoat.Margin = new Padding(0, 1, 8, 0);
+        btnNgungKichHoat.MinimumSize = new Size(138, 34);
+        btnNgungKichHoat.Padding = new Padding(12, 0, 12, 0);
+        btnNgungKichHoat.Text = "⏸ Ngừng hoạt động";
         btnNgungKichHoat.Click += btnNgungKichHoat_Click;
 
-        // pnlGridWrap
-        pnlGridWrap.BackColor = Color.FromArgb(241, 245, 249);
-        pnlGridWrap.Controls.Add(dgvTuyenDoc);
-        pnlGridWrap.Controls.Add(lblTongSo);
-        pnlGridWrap.Dock = DockStyle.Fill;
-        pnlGridWrap.Padding = new Padding(12);
+        btnXuatExcel.AutoSize = true;
+        btnXuatExcel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btnXuatExcel.Margin = new Padding(0, 1, 0, 0);
+        btnXuatExcel.MinimumSize = new Size(116, 34);
+        btnXuatExcel.Padding = new Padding(12, 0, 12, 0);
+        btnXuatExcel.Text = "📥 Xuất Excel";
+        btnXuatExcel.Click += btnXuatExcel_Click;
+
+        flpActionsRight.Controls.Add(btnThemMoi);
+        flpActionsRight.Controls.Add(btnSua);
+        flpActionsRight.Controls.Add(btnNgungKichHoat);
+        flpActionsRight.Controls.Add(btnXuatExcel);
+
+        // pnlContentWrap
+        pnlContentWrap.BackColor = Color.FromArgb(241, 245, 249);
+        pnlContentWrap.Controls.Add(pnlTableCard);
+        pnlContentWrap.Dock = DockStyle.Fill;
+        pnlContentWrap.Padding = new Padding(14);
+
+        // pnlTableCard
+        pnlTableCard.BackColor = Color.White;
+        pnlTableCard.Controls.Add(dgvTuyenDoc);
+        pnlTableCard.Controls.Add(pagination);
+        pnlTableCard.Dock = DockStyle.Fill;
 
         // dgvTuyenDoc
         dgvTuyenDoc.Dock = DockStyle.Fill;
         dgvTuyenDoc.SelectionChanged += dgvTuyenDoc_SelectionChanged;
-        dgvTuyenDoc.CellFormatting += dgvTuyenDoc_CellFormatting;
+        dgvTuyenDoc.CellDoubleClick += dgvTuyenDoc_CellDoubleClick;
+        dgvTuyenDoc.ColumnHeaderMouseClick += dgvTuyenDoc_ColumnHeaderMouseClick;
 
-        // lblTongSo
-        lblTongSo.Dock = DockStyle.Bottom;
-        lblTongSo.Font = new Font("Segoe UI", 9F);
-        lblTongSo.ForeColor = Color.FromArgb(71, 85, 105);
-        lblTongSo.Height = 26;
-        lblTongSo.Text = "Tổng số: 0 tuyến đọc";
-        lblTongSo.TextAlign = ContentAlignment.BottomLeft;
+        // pagination
+        pagination.Dock = DockStyle.Bottom;
+        pagination.PageChanged += pagination_PageChanged;
 
         // frmTuyenDoc
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(241, 245, 249);
-        ClientSize = new Size(1060, 620);
-        Controls.Add(pnlGridWrap);
-        Controls.Add(pnlRight);
-        Controls.Add(pnlFilter);
+        ClientSize = new Size(1180, 650);
+        Controls.Add(pnlContentWrap);
+        Controls.Add(pnlToolbar);
+        KeyPreview = true;
         Name = "frmTuyenDoc";
-        Text = "Quản lý Tuyến đọc & Phân công nhân viên";
+        Text = "Quản lý Tuyến đọc & Phân công";
         Load += frmTuyenDoc_Load;
-        pnlFilter.ResumeLayout(false);
-        pnlFilter.PerformLayout();
-        pnlRight.ResumeLayout(false);
-        pnlRight.PerformLayout();
-        pnlGridWrap.ResumeLayout(false);
+        KeyDown += frmTuyenDoc_KeyDown;
+        pnlToolbar.ResumeLayout(false);
+        pnlToolbar.PerformLayout();
+        flpFilterLeft.ResumeLayout(false);
+        flpFilterLeft.PerformLayout();
+        flpActionsRight.ResumeLayout(false);
+        flpActionsRight.PerformLayout();
+        pnlContentWrap.ResumeLayout(false);
+        pnlTableCard.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)dgvTuyenDoc).EndInit();
         ResumeLayout(false);
     }
 
-    private Panel pnlFilter;
+    private Panel pnlToolbar;
+    private FlowLayoutPanel flpFilterLeft;
     private Label lblTim;
     private TextBox txtTimKiem;
     private Label lblLocNV;
@@ -265,22 +217,13 @@ partial class frmTuyenDoc
     private ComboBox cboLocTrangThai;
     private Button btnTimKiem;
     private Button btnTaiLai;
-    private Panel pnlRight;
-    private Label lblFormTitle;
-    private Label lblMaTuyen;
-    private TextBox txtMaTuyen;
-    private Label lblTenTuyen;
-    private TextBox txtTenTuyen;
-    private Label lblKhuVuc;
-    private TextBox txtKhuVuc;
-    private Label lblNVPhuTrach;
-    private ComboBox cboNVPhuTrach;
-    private CheckBox chkTrangThai;
-    private Button btnNhapMoi;
-    private Button btnThem;
-    private Button btnCapNhat;
+    private FlowLayoutPanel flpActionsRight;
+    private Button btnThemMoi;
+    private Button btnSua;
     private Button btnNgungKichHoat;
-    private Panel pnlGridWrap;
+    private Button btnXuatExcel;
+    private Panel pnlContentWrap;
+    private Panel pnlTableCard;
     private DataGridView dgvTuyenDoc;
-    private Label lblTongSo;
+    private PaginationControl pagination;
 }

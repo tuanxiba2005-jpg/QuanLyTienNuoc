@@ -28,13 +28,14 @@ public partial class frmGhiChiSo : Form
         _moSanInSo = moSanInSo;
         InitializeComponent();
 
-        UiHelper.StyleDataGridView(dgvGhiSo, readOnly: false);
+        UiGridHelper.ApplyEnterpriseStyle(dgvGhiSo, readOnly: false);
         dgvGhiSo.SelectionMode = DataGridViewSelectionMode.CellSelect;
         dgvGhiSo.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
 
         UiHelper.StyleButton(btnTaiDanhSach, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnInSoGhi, Color.FromArgb(51, 65, 85));
         UiHelper.StyleButton(btnLuuToanTuyen, UiHelper.SuccessColor);
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotDataGridView();
     }
@@ -152,7 +153,7 @@ public partial class frmGhiChiSo : Form
             DataPropertyName = nameof(DongGhiChiSoDTO.TenTrangThaiDuyet),
             HeaderText = "TT Duyệt",
             ReadOnly = true,
-            FillWeight = 68
+            FillWeight = 85
         });
         dgvGhiSo.Columns.Add(new DataGridViewTextBoxColumn
         {
@@ -162,6 +163,15 @@ public partial class frmGhiChiSo : Form
             ReadOnly = false,
             FillWeight = 135
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvGhiSo,
+            allowSort: false,
+            nameof(DongGhiChiSoDTO.STT),
+            nameof(DongGhiChiSoDTO.ChiSoCu),
+            nameof(DongGhiChiSoDTO.ChiSoMoi),
+            nameof(DongGhiChiSoDTO.SanLuongTieuThu));
+        UiGridHelper.AttachStatusBadgePainting(dgvGhiSo, nameof(DongGhiChiSoDTO.TenTrangThaiDuyet));
     }
 
     private void frmGhiChiSo_Load(object? sender, EventArgs e)

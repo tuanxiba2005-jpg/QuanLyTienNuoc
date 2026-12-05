@@ -16,6 +16,7 @@ public partial class frmLogin : Form
         UiHelper.StyleButton(btnDangNhap, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnCauHinhServer, Color.FromArgb(51, 65, 85));
         UiHelper.StyleButton(btnThoat, Color.FromArgb(148, 163, 184));
+        UiGridHelper.DisableMnemonicsRecursive(this);
     }
 
     private void frmLogin_Load(object? sender, EventArgs e)

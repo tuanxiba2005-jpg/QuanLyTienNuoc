@@ -53,6 +53,8 @@ public static class UiHelper
         {
             BackColor = Color.FromArgb(30, 58, 138),
             ForeColor = Color.White,
+            SelectionBackColor = Color.FromArgb(30, 58, 138),
+            SelectionForeColor = Color.White,
             Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
             Alignment = DataGridViewContentAlignment.MiddleLeft,
             Padding = new Padding(6, 0, 6, 0)
@@ -81,12 +83,35 @@ public static class UiHelper
 
     public static void StyleButton(Button btn, Color bgColor, Color? foreColor = null)
     {
+        Color disabledBg = Color.FromArgb(203, 213, 225);
+        Color savedActiveBg = bgColor;
+        Color savedActiveFore = foreColor ?? Color.White;
+
+        btn.UseMnemonic = false;
         btn.FlatStyle = FlatStyle.Flat;
         btn.FlatAppearance.BorderSize = 0;
-        btn.BackColor = bgColor;
-        btn.ForeColor = foreColor ?? Color.White;
+        btn.BackColor = btn.Enabled ? savedActiveBg : disabledBg;
+        btn.ForeColor = savedActiveFore;
         btn.Cursor = Cursors.Hand;
         btn.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+
+        btn.EnabledChanged += (_, _) =>
+        {
+            if (btn.Enabled)
+            {
+                if (btn.BackColor == disabledBg)
+                    btn.BackColor = savedActiveBg;
+                btn.ForeColor = savedActiveFore;
+                btn.Cursor = Cursors.Hand;
+            }
+            else
+            {
+                if (btn.BackColor != disabledBg)
+                    savedActiveBg = btn.BackColor;
+                btn.BackColor = disabledBg;
+                btn.Cursor = Cursors.Default;
+            }
+        };
     }
 
     public static void ShowInfo(string message, string title = "Thông báo") =>

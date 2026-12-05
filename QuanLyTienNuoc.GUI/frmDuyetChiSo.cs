@@ -18,22 +18,27 @@ public partial class frmDuyetChiSo : Form
     private readonly TuyenDocBLL _tuyenBll = new();
     private bool _isBinding;
     private bool _isUpdatingDetail;
+    private List<ChiSoNuocDTO> _currentList = new();
+    private string _sortProperty = nameof(ChiSoNuocDTO.MaKH);
+    private bool _sortAscending = true;
 
     private sealed record SelectItem(string Value, string Text);
 
     public frmDuyetChiSo()
     {
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvChiSo, readOnly: true);
-        UiHelper.StyleDataGridView(dgvLichSu3Ky, readOnly: true);
-        dgvLichSu3Ky.ColumnHeadersHeight = 28;
-        dgvLichSu3Ky.RowTemplate.Height = 26;
+        UiGridHelper.ApplyEnterpriseStyle(dgvChiSo, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvLichSu3Ky, readOnly: true);
+        dgvLichSu3Ky.ColumnHeadersHeight = 30;
+        dgvLichSu3Ky.RowTemplate.Height = 28;
+        dgvChiSo.ColumnHeaderMouseClick += dgvChiSo_ColumnHeaderMouseClick;
 
         UiHelper.StyleButton(btnTimKiem, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnDuyetHangLoat, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnLuuHieuChinh, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnDuyetLe, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnBoDuyet, UiHelper.WarningColor);
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         cboTinhTrangHC.DataSource = new List<SelectItem>
         {
@@ -112,14 +117,25 @@ public partial class frmDuyetChiSo : Form
         {
             DataPropertyName = nameof(ChiSoNuocDTO.TenTrangThaiDuyet),
             HeaderText = "Trạng thái",
-            FillWeight = 75
+            FillWeight = 90
         });
         dgvChiSo.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(ChiSoNuocDTO.GhiChu),
             HeaderText = "Ghi chú",
-            FillWeight = 130
+            FillWeight = 125
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvChiSo,
+            allowSort: true,
+            nameof(ChiSoNuocDTO.ChiSoCu),
+            nameof(ChiSoNuocDTO.ChiSoMoi),
+            nameof(ChiSoNuocDTO.SanLuongTieuThu));
+        UiGridHelper.AttachStatusBadgePainting(
+            dgvChiSo,
+            nameof(ChiSoNuocDTO.TenTrangThaiDuyet),
+            nameof(ChiSoNuocDTO.TenTinhTrangDongHo));
 
         dgvLichSu3Ky.AutoGenerateColumns = false;
         dgvLichSu3Ky.Columns.Clear();
@@ -153,6 +169,12 @@ public partial class frmDuyetChiSo : Form
             HeaderText = "TT",
             FillWeight = 85
         });
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvLichSu3Ky,
+            allowSort: false,
+            nameof(ChiSoNuocDTO.ChiSoCu),
+            nameof(ChiSoNuocDTO.ChiSoMoi),
+            nameof(ChiSoNuocDTO.SanLuongTieuThu));
     }
 
     private void frmDuyetChiSo_Load(object? sender, EventArgs e)
@@ -219,25 +241,26 @@ public partial class frmDuyetChiSo : Form
             if (string.IsNullOrEmpty(tt)) tt = null;
 
             _isBinding = true;
-            List<ChiSoNuocDTO> ds = _chiSoBll.LayDanhSachDuyet(
+            List<ChiSoNuocDTO> raw = _chiSoBll.LayDanhSachDuyet(
                 maKy,
                 maTuyen,
                 tt,
                 chkChiBatThuong.Checked,
                 txtTuKhoa.Text);
-            dgvChiSo.DataSource = ds;
+            _currentList = UiGridHelper.SortListByProperty(raw, _sortProperty, _sortAscending);
+            dgvChiSo.DataSource = _currentList;
+            UiGridHelper.ApplySortGlyphs(dgvChiSo, _sortProperty, _sortAscending);
 
-            int soChoDuyet = ds.Count(x => x.TrangThaiDuyet == AppConstants.TrangThaiDuyet.ChoDuyet);
-            int soBatThuong = ds.Count(x => x.CanhBaoBatThuong);
-            lblTongSo.Text = $"Hiển thị: {ds.Count} bản ghi | Chờ duyệt: {soChoDuyet} | Cảnh báo bất thường (tô vàng): {soBatThuong}";
+            int soChoDuyet = _currentList.Count(x => x.TrangThaiDuyet == AppConstants.TrangThaiDuyet.ChoDuyet);
+            int soBatThuong = _currentList.Count(x => x.CanhBaoBatThuong);
+            lblTongSo.Text = $"Hiển thị: {_currentList.Count} bản ghi | Chờ duyệt: {soChoDuyet} | Cảnh báo bất thường (tô vàng): {soBatThuong}";
             btnDuyetHangLoat.Enabled = soChoDuyet > 0;
             _isBinding = false;
 
-            if (ds.Count > 0)
+            if (_currentList.Count > 0)
             {
-                dgvChiSo.ClearSelection();
-                dgvChiSo.Rows[0].Selected = true;
-                HienThiDoiChieu(ds[0]);
+                UiGridHelper.SelectRowSafe(dgvChiSo, 0);
+                HienThiDoiChieu(_currentList[0]);
             }
             else
             {
@@ -249,6 +272,31 @@ public partial class frmDuyetChiSo : Form
             _isBinding = false;
             UiHelper.ShowError($"Không thể tải danh sách chỉ số: {ex.Message}");
         }
+    }
+
+    private void dgvChiSo_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+    {
+        if (e.ColumnIndex < 0 || _currentList.Count == 0) return;
+        string prop = dgvChiSo.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
+
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
+            _sortAscending = !_sortAscending;
+        else
+        {
+            _sortProperty = prop;
+            _sortAscending = true;
+        }
+
+        int? curId = UiGridHelper.GetSelectedItem<ChiSoNuocDTO>(dgvChiSo)?.MaChiSo;
+        _isBinding = true;
+        _currentList = UiGridHelper.SortListByProperty(_currentList, _sortProperty, _sortAscending);
+        dgvChiSo.DataSource = _currentList;
+        UiGridHelper.ApplySortGlyphs(dgvChiSo, _sortProperty, _sortAscending);
+        int idx = curId.HasValue ? Math.Max(0, _currentList.FindIndex(x => x.MaChiSo == curId.Value)) : 0;
+        UiGridHelper.SelectRowSafe(dgvChiSo, idx);
+        _isBinding = false;
+        HienThiDoiChieu(_currentList[idx]);
     }
 
     private void HienThiDoiChieu(ChiSoNuocDTO cs)

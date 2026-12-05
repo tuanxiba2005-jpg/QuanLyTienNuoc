@@ -4,13 +4,18 @@ using QuanLyTienNuoc.DTO;
 namespace QuanLyTienNuoc.GUI;
 
 /// <summary>
-/// Form Quản lý Khách hàng dùng nước (Vai trò KeToan / Admin)
+/// Form Quản lý Khách hàng dùng nước chuẩn Nhóm A:
+/// - Thanh công cụ 2 tầng chống tràn ở mọi độ phân giải DPI
+/// - Bảng 9 cột rộng 100% chiều ngang + Status Badge + Phân trang + Sắp xếp + Xuất Excel CSV UTF-8 BOM
+/// - Hộp thoại Modal frmKhachHangDialog xếp dọc, giữ nguyên cảnh báo công nợ UC-06 và quy tắc Số hộ dùng chung
 /// </summary>
 public partial class frmKhachHang : Form
 {
     private readonly KhachHangBLL _khachHangBll = new();
     private readonly TuyenDocBLL _tuyenDocBll = new();
-    private string? _selectedMaKH;
+    private List<KhachHangDTO> _fullFilteredList = new();
+    private string _sortProperty = nameof(KhachHangDTO.MaKH);
+    private bool _sortAscending = true;
     private bool _isBinding;
 
     private sealed record SelectItem(string Value, string Text);
@@ -18,13 +23,15 @@ public partial class frmKhachHang : Form
     public frmKhachHang()
     {
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvKhachHang, readOnly: true);
+
+        UiGridHelper.ApplyEnterpriseStyle(dgvKhachHang, readOnly: true);
         UiHelper.StyleButton(btnTimKiem, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnTaiLai, UiHelper.NeutralColor);
-        UiHelper.StyleButton(btnNhapMoi, UiHelper.NeutralColor);
-        UiHelper.StyleButton(btnThem, UiHelper.SuccessColor);
-        UiHelper.StyleButton(btnCapNhat, UiHelper.PrimaryColor);
+        UiHelper.StyleButton(btnThemMoi, UiHelper.SuccessColor);
+        UiHelper.StyleButton(btnSua, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnKhoaMo, UiHelper.WarningColor);
+        UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotDataGridView();
     }
@@ -38,19 +45,24 @@ public partial class frmKhachHang : Form
         {
             DataPropertyName = nameof(KhachHangDTO.MaKH),
             HeaderText = "Mã KH",
-            FillWeight = 65
+            FillWeight = 62,
+            DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 58, 138)
+            }
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.HoTen),
             HeaderText = "Họ tên / Đơn vị",
-            FillWeight = 135
+            FillWeight = 140
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.DiaChi),
-            HeaderText = "Địa chỉ",
-            FillWeight = 145
+            HeaderText = "Địa chỉ lắp đặt",
+            FillWeight = 165
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
@@ -61,33 +73,39 @@ public partial class frmKhachHang : Form
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.TenNhomDoiTuong),
-            HeaderText = "Đối tượng",
-            FillWeight = 105
+            HeaderText = "Nhóm đối tượng",
+            FillWeight = 115
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.SoHoDungChung),
             HeaderText = "Số hộ",
-            FillWeight = 48
+            FillWeight = 52
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.MaTuyen),
             HeaderText = "Tuyến",
-            FillWeight = 52
+            FillWeight = 58
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.SoSeriDongHoDangDung),
-            HeaderText = "Đồng hồ Đang dùng",
-            FillWeight = 85
+            HeaderText = "Đồng hồ đang dùng",
+            FillWeight = 95
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.TenTrangThai),
             HeaderText = "Trạng thái",
-            FillWeight = 80
+            FillWeight = 100
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvKhachHang,
+            allowSort: true,
+            nameof(KhachHangDTO.SoHoDungChung));
+        UiGridHelper.AttachStatusBadgePainting(dgvKhachHang, nameof(KhachHangDTO.TenTrangThai));
     }
 
     private void frmKhachHang_Load(object? sender, EventArgs e)
@@ -100,7 +118,7 @@ public partial class frmKhachHang : Form
         }
 
         NapDanhSachComboBox();
-        TaiDanhSach();
+        TaiDanhSach(resetPage: true);
     }
 
     private void NapDanhSachComboBox()
@@ -108,33 +126,21 @@ public partial class frmKhachHang : Form
         _isBinding = true;
         try
         {
-            var nhomList = new List<SelectItem>
+            var locNhom = new List<SelectItem>
             {
+                new("", "-- Tất cả nhóm --"),
                 new(AppConstants.NhomDoiTuong.SinhHoat, "Sinh hoạt hộ dân"),
                 new(AppConstants.NhomDoiTuong.HanhChinh, "Hành chính sự nghiệp"),
                 new(AppConstants.NhomDoiTuong.SanXuat, "Sản xuất vật chất"),
                 new(AppConstants.NhomDoiTuong.KinhDoanh, "Kinh doanh dịch vụ")
             };
-            cboNhomDoiTuong.DataSource = nhomList;
-            cboNhomDoiTuong.ValueMember = nameof(SelectItem.Value);
-            cboNhomDoiTuong.DisplayMember = nameof(SelectItem.Text);
-
-            var locNhom = new List<SelectItem> { new("", "-- Tất cả nhóm --") };
-            locNhom.AddRange(nhomList);
             cboLocNhom.DataSource = locNhom;
             cboLocNhom.ValueMember = nameof(SelectItem.Value);
             cboLocNhom.DisplayMember = nameof(SelectItem.Text);
 
             List<TuyenDocDTO> dsTuyen = _tuyenDocBll.LayDanhSach();
-            var tuyenEdit = dsTuyen
-                .Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}"))
-                .ToList();
-            cboMaTuyen.DataSource = tuyenEdit;
-            cboMaTuyen.ValueMember = nameof(SelectItem.Value);
-            cboMaTuyen.DisplayMember = nameof(SelectItem.Text);
-
             var locTuyen = new List<SelectItem> { new("", "-- Tất cả tuyến --") };
-            locTuyen.AddRange(tuyenEdit);
+            locTuyen.AddRange(dsTuyen.Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
             cboLocTuyen.DataSource = locTuyen;
             cboLocTuyen.ValueMember = nameof(SelectItem.Value);
             cboLocTuyen.DisplayMember = nameof(SelectItem.Text);
@@ -154,7 +160,7 @@ public partial class frmKhachHang : Form
         }
     }
 
-    private void TaiDanhSach()
+    private void TaiDanhSach(bool resetPage = false, string? keepSelectedMaKH = null)
     {
         try
         {
@@ -172,137 +178,94 @@ public partial class frmKhachHang : Form
                 _ => null
             };
 
-            _isBinding = true;
-            List<KhachHangDTO> ds = _khachHangBll.LayDanhSach(txtTimKiem.Text, maTuyen, nhom, trangThai);
-            dgvKhachHang.DataSource = ds;
-            lblTongSo.Text = $"Tổng số: {ds.Count} khách hàng";
-            _isBinding = false;
-
-            if (ds.Count > 0)
-            {
-                dgvKhachHang.ClearSelection();
-                dgvKhachHang.Rows[0].Selected = true;
-                HienThiChiTiet(ds[0]);
-            }
-            else
-            {
-                ChuyenCheDoNhapMoi();
-            }
+            List<KhachHangDTO> raw = _khachHangBll.LayDanhSach(txtTimKiem.Text, maTuyen, nhom, trangThai);
+            _fullFilteredList = UiGridHelper.SortListByProperty(raw, _sortProperty, _sortAscending);
+            HienThiTrangHienTai(resetPage, keepSelectedMaKH);
         }
         catch (Exception ex)
         {
-            _isBinding = false;
             UiHelper.ShowError($"Không thể tải danh sách khách hàng: {ex.Message}");
         }
     }
 
-    private void HienThiChiTiet(KhachHangDTO kh)
+    private void HienThiTrangHienTai(bool resetPage = false, string? keepSelectedMaKH = null)
     {
-        _selectedMaKH = kh.MaKH;
-        lblFormTitle.Text = $"CẬP NHẬT KHÁCH HÀNG: {kh.MaKH}";
+        _isBinding = true;
+        List<KhachHangDTO> pageItems = pagination.ApplyPaging(_fullFilteredList, resetPage);
+        dgvKhachHang.DataSource = pageItems;
+        UiGridHelper.ApplySortGlyphs(dgvKhachHang, _sortProperty, _sortAscending);
 
-        txtMaKH.Text = kh.MaKH;
-        txtMaKH.ReadOnly = true;
-        txtMaKH.BackColor = Color.FromArgb(241, 245, 249);
-
-        txtHoTen.Text = kh.HoTen;
-        txtDiaChi.Text = kh.DiaChi;
-        txtSoDienThoai.Text = kh.SoDienThoai ?? string.Empty;
-        txtCCCD.Text = kh.CCCD_MST ?? string.Empty;
-        cboNhomDoiTuong.SelectedValue = kh.NhomDoiTuong;
-        CapNhatTrangThaiO_SoHoDungChung();
-        nudSoHoDungChung.Value = Math.Clamp(kh.SoHoDungChung, 1, 100);
-
-        cboMaTuyen.SelectedValue = kh.MaTuyen;
-        dtpNgayDangKy.Value = kh.NgayDangKy;
-        chkTrangThai.Checked = kh.TrangThai;
-
-        btnThem.Enabled = false;
-        btnCapNhat.Enabled = true;
-        btnKhoaMo.Enabled = true;
-        btnKhoaMo.Text = kh.TrangThai ? "Khóa khách hàng" : "Mở khóa KH";
-    }
-
-    private void ChuyenCheDoNhapMoi()
-    {
-        _selectedMaKH = null;
-        lblFormTitle.Text = "THÊM KHÁCH HÀNG MỚI";
-
-        txtMaKH.ReadOnly = false;
-        txtMaKH.BackColor = Color.White;
-        try
+        if (pageItems.Count > 0)
         {
-            txtMaKH.Text = _khachHangBll.GoiYMaKhachHangMoi();
-        }
-        catch
-        {
-            txtMaKH.Clear();
+            int targetIdx = 0;
+            if (!string.IsNullOrWhiteSpace(keepSelectedMaKH))
+            {
+                int found = pageItems.FindIndex(x => string.Equals(x.MaKH, keepSelectedMaKH, StringComparison.OrdinalIgnoreCase));
+                if (found >= 0) targetIdx = found;
+            }
+            UiGridHelper.SelectRowSafe(dgvKhachHang, targetIdx);
         }
 
-        txtHoTen.Clear();
-        txtDiaChi.Clear();
-        txtSoDienThoai.Clear();
-        txtCCCD.Clear();
-        cboNhomDoiTuong.SelectedValue = AppConstants.NhomDoiTuong.SinhHoat;
-        nudSoHoDungChung.Value = 1;
-        CapNhatTrangThaiO_SoHoDungChung();
-
-        if (cboMaTuyen.Items.Count > 0) cboMaTuyen.SelectedIndex = 0;
-        dtpNgayDangKy.Value = DateTime.Today;
-        chkTrangThai.Checked = true;
-
-        btnThem.Enabled = true;
-        btnCapNhat.Enabled = false;
-        btnKhoaMo.Enabled = false;
-        txtHoTen.Focus();
+        _isBinding = false;
+        CapNhatTrangThaiNutHanhDong();
     }
 
-    /// <summary>
-    /// Quy tắc nghiệp vụ: Chỉ bật ô Số hộ dùng chung (&gt; 1) khi chọn nhóm SinhHoat
-    /// </summary>
-    private void CapNhatTrangThaiO_SoHoDungChung()
+    private void CapNhatTrangThaiNutHanhDong()
     {
-        string nhom = cboNhomDoiTuong.SelectedValue?.ToString() ?? AppConstants.NhomDoiTuong.SinhHoat;
-        bool laSinhHoat = string.Equals(nhom, AppConstants.NhomDoiTuong.SinhHoat, StringComparison.OrdinalIgnoreCase);
-
-        if (!laSinhHoat)
+        KhachHangDTO? kh = UiGridHelper.GetSelectedItem<KhachHangDTO>(dgvKhachHang);
+        if (kh != null)
         {
-            nudSoHoDungChung.Value = 1;
-            nudSoHoDungChung.Enabled = false;
+            btnSua.Enabled = true;
+            btnKhoaMo.Enabled = true;
+            btnKhoaMo.Text = kh.TrangThai ? "🔒 Ngừng cấp nước" : "🔓 Mở cấp nước lại";
         }
         else
         {
-            nudSoHoDungChung.Enabled = true;
+            btnSua.Enabled = false;
+            btnKhoaMo.Enabled = false;
+            btnKhoaMo.Text = "🔒 Ngừng cấp nước";
         }
-    }
-
-    private void cboNhomDoiTuong_SelectedIndexChanged(object? sender, EventArgs e)
-    {
-        CapNhatTrangThaiO_SoHoDungChung();
+        flpActionsRight.PerformLayout();
+        pnlActionRow.PerformLayout();
     }
 
     private void dgvKhachHang_SelectionChanged(object? sender, EventArgs e)
     {
-        if (_isBinding || dgvKhachHang.CurrentRow?.DataBoundItem is not KhachHangDTO kh)
-            return;
-        HienThiChiTiet(kh);
+        if (!_isBinding)
+            CapNhatTrangThaiNutHanhDong();
     }
 
-    private void dgvKhachHang_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    private void dgvKhachHang_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
     {
-        if (e.RowIndex < 0 || dgvKhachHang.Rows[e.RowIndex].DataBoundItem is not KhachHangDTO kh)
-            return;
-
-        if (!kh.TrangThai && e.CellStyle != null)
-        {
-            e.CellStyle.ForeColor = Color.FromArgb(185, 28, 28);
-        }
+        if (e.RowIndex >= 0)
+            MoHopThoaiSua();
     }
+
+    private void dgvKhachHang_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+    {
+        if (e.ColumnIndex < 0) return;
+        string prop = dgvKhachHang.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
+
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
+            _sortAscending = !_sortAscending;
+        else
+        {
+            _sortProperty = prop;
+            _sortAscending = true;
+        }
+
+        string? curMa = UiGridHelper.GetSelectedItem<KhachHangDTO>(dgvKhachHang)?.MaKH;
+        _fullFilteredList = UiGridHelper.SortListByProperty(_fullFilteredList, _sortProperty, _sortAscending);
+        HienThiTrangHienTai(resetPage: false, keepSelectedMaKH: curMa);
+    }
+
+    private void pagination_PageChanged(object? sender, EventArgs e) => HienThiTrangHienTai(resetPage: false);
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
         if (!_isBinding && IsHandleCreated)
-            TaiDanhSach();
+            TaiDanhSach(resetPage: true);
     }
 
     private void txtTimKiem_KeyDown(object? sender, KeyEventArgs e)
@@ -310,98 +273,58 @@ public partial class frmKhachHang : Form
         if (e.KeyCode == Keys.Enter)
         {
             e.SuppressKeyPress = true;
-            TaiDanhSach();
+            TaiDanhSach(resetPage: true);
         }
     }
 
-    private void btnTimKiem_Click(object? sender, EventArgs e) => TaiDanhSach();
+    private void btnTimKiem_Click(object? sender, EventArgs e) => TaiDanhSach(resetPage: true);
 
     private void btnTaiLai_Click(object? sender, EventArgs e)
     {
         _isBinding = true;
         txtTimKiem.Clear();
-        if (cboLocTuyen.Items.Count > 0) cboLocTuyen.SelectedIndex = 0;
-        if (cboLocNhom.Items.Count > 0) cboLocNhom.SelectedIndex = 0;
-        if (cboLocTrangThai.Items.Count > 0) cboLocTrangThai.SelectedIndex = 0;
+        _sortProperty = nameof(KhachHangDTO.MaKH);
+        _sortAscending = true;
         _isBinding = false;
         NapDanhSachComboBox();
-        TaiDanhSach();
+        TaiDanhSach(resetPage: true);
     }
 
-    private void btnNhapMoi_Click(object? sender, EventArgs e)
+    private void btnThemMoi_Click(object? sender, EventArgs e)
     {
-        dgvKhachHang.ClearSelection();
-        ChuyenCheDoNhapMoi();
-    }
-
-    private KhachHangDTO DocDuLieuTuForm()
-    {
-        return new KhachHangDTO
+        using var dlg = new frmKhachHangDialog(editingKH: null);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            MaKH = txtMaKH.Text,
-            HoTen = txtHoTen.Text,
-            DiaChi = txtDiaChi.Text,
-            SoDienThoai = txtSoDienThoai.Text,
-            CCCD_MST = txtCCCD.Text,
-            NhomDoiTuong = cboNhomDoiTuong.SelectedValue?.ToString() ?? AppConstants.NhomDoiTuong.SinhHoat,
-            SoHoDungChung = (int)nudSoHoDungChung.Value,
-            MaTuyen = cboMaTuyen.SelectedValue?.ToString() ?? string.Empty,
-            NgayDangKy = dtpNgayDangKy.Value.Date,
-            TrangThai = chkTrangThai.Checked
-        };
-    }
-
-    private void btnThem_Click(object? sender, EventArgs e)
-    {
-        try
-        {
-            KhachHangDTO kh = DocDuLieuTuForm();
-            _khachHangBll.ThemKhachHang(kh);
-            UiHelper.ShowInfo($"Đã thêm khách hàng '{kh.MaKH} - {kh.HoTen}' thành công!\r\nTiếp theo, bạn có thể gắn đồng hồ nước cho khách hàng ở mục Quản lý Đồng hồ.");
-            TaiDanhSach();
-        }
-        catch (Exception ex)
-        {
-            UiHelper.ShowWarning(ex.Message);
+            TaiDanhSach(resetPage: false);
         }
     }
 
-    private void btnCapNhat_Click(object? sender, EventArgs e)
+    private void btnSua_Click(object? sender, EventArgs e) => MoHopThoaiSua();
+
+    private void MoHopThoaiSua()
     {
-        if (string.IsNullOrWhiteSpace(_selectedMaKH)) return;
-
-        try
+        KhachHangDTO? kh = UiGridHelper.GetSelectedItem<KhachHangDTO>(dgvKhachHang);
+        if (kh == null)
         {
-            KhachHangDTO kh = DocDuLieuTuForm();
-            kh.MaKH = _selectedMaKH;
-
-            // UC-06: Khi chuyển KhachHang.TrangThai = 0 (Ngừng cấp nước), kiểm tra công nợ ChuaThu
-            if (!kh.TrangThai &&
-                dgvKhachHang.CurrentRow?.DataBoundItem is KhachHangDTO hienTai &&
-                hienTai.TrangThai &&
-                !XacNhanNgungCapNuocKhiConNo(kh.MaKH, kh.HoTen))
-            {
-                return;
-            }
-
-            _khachHangBll.CapNhatKhachHang(kh);
-            UiHelper.ShowInfo("Đã lưu cập nhật thông tin khách hàng thành công!");
-            TaiDanhSach();
+            UiHelper.ShowWarning("Vui lòng chọn một khách hàng trên bảng để sửa hồ sơ.");
+            return;
         }
-        catch (Exception ex)
+
+        using var dlg = new frmKhachHangDialog(editingKH: kh);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            UiHelper.ShowWarning(ex.Message);
+            TaiDanhSach(resetPage: false, keepSelectedMaKH: kh.MaKH);
         }
     }
 
     private void btnKhoaMo_Click(object? sender, EventArgs e)
     {
-        if (dgvKhachHang.CurrentRow?.DataBoundItem is not KhachHangDTO kh)
-            return;
+        KhachHangDTO? kh = UiGridHelper.GetSelectedItem<KhachHangDTO>(dgvKhachHang);
+        if (kh == null) return;
 
         bool moi = !kh.TrangThai;
 
-        // UC-06: Nếu chuyển sang Ngừng cấp nước (TrangThai = 0) mà còn hóa đơn ChuaThu thì cảnh báo xác nhận đặc biệt
+        // UC-06: Khi chuyển sang Ngừng cấp nước (TrangThai = 0) kiểm tra công nợ ChuaThu
         if (!moi)
         {
             if (!XacNhanNgungCapNuocKhiConNo(kh.MaKH, kh.HoTen))
@@ -417,7 +340,7 @@ public partial class frmKhachHang : Form
         {
             _khachHangBll.DoiTrangThaiKhoa(kh.MaKH, moi);
             UiHelper.ShowInfo($"Đã cập nhật trạng thái khách hàng '{kh.MaKH}'.");
-            TaiDanhSach();
+            TaiDanhSach(resetPage: false, keepSelectedMaKH: kh.MaKH);
         }
         catch (Exception ex)
         {
@@ -440,5 +363,35 @@ public partial class frmKhachHang : Form
         }
 
         return UiHelper.Confirm($"Bạn có chắc chắn muốn KHÓA NGỪNG CẤP NƯỚC đối với khách hàng '{maKH} - {hoTen}'?");
+    }
+
+    private void btnXuatExcel_Click(object? sender, EventArgs e)
+    {
+        UiGridHelper.ExportFilteredListToCsv(_fullFilteredList, dgvKhachHang, "DanhSachKhachHang");
+    }
+
+    private void frmKhachHang_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.F5)
+        {
+            e.SuppressKeyPress = true;
+            TaiDanhSach(resetPage: false);
+        }
+        else if ((e.Control && e.KeyCode == Keys.F) || e.KeyCode == Keys.F3)
+        {
+            e.SuppressKeyPress = true;
+            txtTimKiem.Focus();
+            txtTimKiem.SelectAll();
+        }
+        else if (e.Control && e.KeyCode == Keys.N)
+        {
+            e.SuppressKeyPress = true;
+            btnThemMoi_Click(sender, EventArgs.Empty);
+        }
+        else if (e.Control && e.KeyCode == Keys.E)
+        {
+            e.SuppressKeyPress = true;
+            btnXuatExcel_Click(sender, EventArgs.Empty);
+        }
     }
 }

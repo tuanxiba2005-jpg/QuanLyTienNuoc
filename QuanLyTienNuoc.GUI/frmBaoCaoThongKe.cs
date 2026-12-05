@@ -15,6 +15,8 @@ public partial class frmBaoCaoThongKe : Form
     private readonly BaoCaoBLL _baoCaoBll = new();
     private readonly KyGhiChiSoBLL _kyBll = new();
     private List<DoanhThuTheoKyViewDTO> _duLieuHienTai = new();
+    private string _sortProperty = nameof(DoanhThuTheoKyViewDTO.MaKy);
+    private bool _sortAscending = false;
     private bool _isBinding;
     private int _printIndex;
 
@@ -23,13 +25,14 @@ public partial class frmBaoCaoThongKe : Form
     public frmBaoCaoThongKe()
     {
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvBaoCao, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvBaoCao, readOnly: true);
         UiHelper.EnableDoubleBuffer(pnlChartTheoKy);
         UiHelper.EnableDoubleBuffer(pnlChartTheoNhom);
 
         UiHelper.StyleButton(btnThongKe, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnXuatExcel, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnInBaoCao, Color.FromArgb(30, 58, 138));
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotLuoi();
     }
@@ -122,6 +125,18 @@ public partial class frmBaoCaoThongKe : Form
                 ForeColor = Color.FromArgb(185, 28, 28)
             }
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvBaoCao,
+            allowSort: true,
+            nameof(DoanhThuTheoKyViewDTO.SoHoaDon),
+            nameof(DoanhThuTheoKyViewDTO.TongSanLuongM3),
+            nameof(DoanhThuTheoKyViewDTO.TongTienNuoc),
+            nameof(DoanhThuTheoKyViewDTO.TongVAT),
+            nameof(DoanhThuTheoKyViewDTO.TongPhiBVMT),
+            nameof(DoanhThuTheoKyViewDTO.TongDoanhThuPhatSinh),
+            nameof(DoanhThuTheoKyViewDTO.DoanhThuDaThu),
+            nameof(DoanhThuTheoKyViewDTO.CongNoTonDong));
     }
 
     private void frmBaoCaoThongKe_Load(object? sender, EventArgs e)
@@ -166,7 +181,7 @@ public partial class frmBaoCaoThongKe : Form
         }
     }
 
-    private void TaiDuLieuBaoCao()
+    private void TaiDuLieuBaoCao(bool resetPage = true)
     {
         try
         {
@@ -174,8 +189,9 @@ public partial class frmBaoCaoThongKe : Form
             string? maKy = cboKy.SelectedValue?.ToString();
             if (string.IsNullOrEmpty(maKy)) maKy = null;
 
-            _duLieuHienTai = _baoCaoBll.LayThongKeDoanhThu(maKy, nam);
-            dgvBaoCao.DataSource = _duLieuHienTai;
+            List<DoanhThuTheoKyViewDTO> raw = _baoCaoBll.LayThongKeDoanhThu(maKy, nam);
+            _duLieuHienTai = UiGridHelper.SortListByProperty(raw, _sortProperty, _sortAscending);
+            HienThiTrangHienTai(resetPage);
 
             int tongHoaDon = _duLieuHienTai.Sum(x => x.SoHoaDon);
             int tongSanLuong = _duLieuHienTai.Sum(x => x.TongSanLuongM3);
@@ -363,11 +379,42 @@ public partial class frmBaoCaoThongKe : Form
             TaiDuLieuBaoCao();
     }
 
-    private void btnThongKe_Click(object? sender, EventArgs e) => TaiDuLieuBaoCao();
+    private void HienThiTrangHienTai(bool resetPage = false)
+    {
+        _isBinding = true;
+        List<DoanhThuTheoKyViewDTO> pageItems = pagination.ApplyPaging(_duLieuHienTai, resetPage);
+        dgvBaoCao.DataSource = pageItems;
+        UiGridHelper.ApplySortGlyphs(dgvBaoCao, _sortProperty, _sortAscending);
+        if (pageItems.Count > 0)
+            UiGridHelper.SelectRowSafe(dgvBaoCao, 0);
+        _isBinding = false;
+    }
+
+    private void dgvBaoCao_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+    {
+        if (e.ColumnIndex < 0) return;
+        string prop = dgvBaoCao.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
+
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
+            _sortAscending = !_sortAscending;
+        else
+        {
+            _sortProperty = prop;
+            _sortAscending = true;
+        }
+
+        _duLieuHienTai = UiGridHelper.SortListByProperty(_duLieuHienTai, _sortProperty, _sortAscending);
+        HienThiTrangHienTai(resetPage: false);
+    }
+
+    private void pagination_PageChanged(object? sender, EventArgs e) => HienThiTrangHienTai(resetPage: false);
+
+    private void btnThongKe_Click(object? sender, EventArgs e) => TaiDuLieuBaoCao(resetPage: true);
 
     private void btnXuatExcel_Click(object? sender, EventArgs e)
     {
-        UiHelper.ExportDataGridViewToCsv(dgvBaoCao, "BaoCaoDoanhThuTienNuoc");
+        UiGridHelper.ExportFilteredListToCsv(_duLieuHienTai, dgvBaoCao, "BaoCaoDoanhThuTienNuoc");
     }
 
     private void frmBaoCaoThongKe_KeyDown(object? sender, KeyEventArgs e)

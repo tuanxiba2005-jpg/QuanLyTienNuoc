@@ -22,6 +22,7 @@ public partial class frmMain : Form
         InitializeComponent();
         UiHelper.StyleButton(btnDoiMatKhau, Color.FromArgb(30, 41, 59));
         UiHelper.StyleButton(btnDangXuat, Color.FromArgb(153, 27, 27));
+        UiGridHelper.DisableMnemonicsRecursive(this);
     }
 
     private void frmMain_Load(object? sender, EventArgs e)
@@ -121,6 +122,7 @@ public partial class frmMain : Form
         var lbl = new Label
         {
             Text = tieuDeNhom,
+            UseMnemonic = false,
             AutoSize = false,
             Width = 240,
             Height = 28,
@@ -137,6 +139,7 @@ public partial class frmMain : Form
         var btn = new Button
         {
             Text = text,
+            UseMnemonic = false,
             Width = 242,
             Height = 40,
             FlatStyle = FlatStyle.Flat,
@@ -194,6 +197,7 @@ public partial class frmMain : Form
         childForm.TopLevel = false;
         childForm.FormBorderStyle = FormBorderStyle.None;
         childForm.Dock = DockStyle.Fill;
+        UiGridHelper.DisableMnemonicsRecursive(childForm);
 
         pnlContent.Controls.Add(childForm);
         pnlContent.Tag = childForm;

@@ -5,27 +5,34 @@ using QuanLyTienNuoc.DTO;
 namespace QuanLyTienNuoc.GUI;
 
 /// <summary>
-/// Form Quản lý Bảng giá nước &amp; Chi tiết bậc giá (cho Admin):
-/// Xem/tạo mới BangGiaNuoc + ChiTietBacGia, cấu hình VAT/BVMT, Kích hoạt áp dụng bằng SqlTransaction + NhatKyHeThong
+/// Form Quản lý Bảng giá nước &amp; Chi tiết bậc thang chuẩn Master–Detail Doanh nghiệp:
+/// - Cả 2 bảng (Danh sách Đợt biểu giá &amp; Chi tiết 7 bậc thang) rộng 100% chiều ngang, không cắt chữ '...'
+/// - Thanh công cụ FlowLayoutPanel + AutoSize chống đè nút ở mọi mức DPI (100%–175%)
+/// - Ban hành đợt giá mới qua hộp thoại Modal frmBangGiaDialog xếp dọc, giữ nguyên ràng buộc UC-04
 /// </summary>
 public partial class frmBangGia : Form
 {
     private readonly BangGiaNuocBLL _bangGiaBll = new();
+    private List<BangGiaNuocDTO> _dsBangGia = new();
+    private string _sortProperty = nameof(BangGiaNuocDTO.MaBangGia);
+    private bool _sortAscending = false;
     private bool _isBinding;
-    private bool _isDraftNewMode;
     private int _selectedMaBangGia;
 
     public frmBangGia()
     {
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvBangGia, readOnly: true);
-        UiHelper.StyleDataGridView(dgvChiTietBac, readOnly: false);
 
-        UiHelper.StyleButton(btnSoanMoi, UiHelper.NeutralColor);
-        UiHelper.StyleButton(btnTaoBangGia, UiHelper.SuccessColor);
-        UiHelper.StyleButton(btnXoaBangGia, UiHelper.DangerColor);
+        UiGridHelper.ApplyEnterpriseStyle(dgvBangGia, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvChiTietBac, readOnly: false);
+
+        UiHelper.StyleButton(btnTaoMoiModal, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnKichHoat, UiHelper.PrimaryColor);
+        UiHelper.StyleButton(btnXoaBangGia, UiHelper.DangerColor);
+        UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
+        UiHelper.StyleButton(btnTaiLai, UiHelper.NeutralColor);
         UiHelper.StyleButton(btnLuuDonGia, UiHelper.WarningColor);
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotLuoi();
     }
@@ -38,48 +45,69 @@ public partial class frmBangGia : Form
         {
             DataPropertyName = nameof(BangGiaNuocDTO.MaBangGia),
             HeaderText = "Mã",
-            FillWeight = 45
+            FillWeight = 48
         });
         dgvBangGia.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(BangGiaNuocDTO.TenBangGia),
-            HeaderText = "Tên biểu giá",
-            FillWeight = 190
+            HeaderText = "Tên đợt biểu giá nước sạch",
+            FillWeight = 235,
+            DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 58, 138)
+            }
         });
         dgvBangGia.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(BangGiaNuocDTO.NgayHieuLuc),
-            HeaderText = "Hiệu lực",
-            FillWeight = 85,
-            DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
+            HeaderText = "Ngày hiệu lực",
+            FillWeight = 90,
+            DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy", Alignment = DataGridViewContentAlignment.MiddleCenter }
         });
         dgvBangGia.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(BangGiaNuocDTO.TyLeVAT),
-            HeaderText = "VAT (%)",
-            FillWeight = 65
+            HeaderText = "Thuế VAT (%)",
+            FillWeight = 78,
+            DefaultCellStyle = new DataGridViewCellStyle { Format = "0.##" }
         });
         dgvBangGia.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(BangGiaNuocDTO.TyLePhiBVMT),
-            HeaderText = "BVMT (%)",
-            FillWeight = 70
+            HeaderText = "Phí BVMT (%)",
+            FillWeight = 82,
+            DefaultCellStyle = new DataGridViewCellStyle { Format = "0.##" }
         });
-        dgvBangGia.Columns.Add(new DataGridViewCheckBoxColumn
+        dgvBangGia.Columns.Add(new DataGridViewTextBoxColumn
         {
-            DataPropertyName = nameof(BangGiaNuocDTO.DangApDung),
-            HeaderText = "Đang áp dụng",
-            FillWeight = 80
+            DataPropertyName = nameof(BangGiaNuocDTO.GhiChu),
+            HeaderText = "Ghi chú / Số quyết định",
+            FillWeight = 165
         });
+        dgvBangGia.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            DataPropertyName = nameof(BangGiaNuocDTO.TenTrangThai),
+            HeaderText = "Trạng thái",
+            FillWeight = 105
+        });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvBangGia,
+            allowSort: true,
+            nameof(BangGiaNuocDTO.MaBangGia),
+            nameof(BangGiaNuocDTO.TyLeVAT),
+            nameof(BangGiaNuocDTO.TyLePhiBVMT));
+        UiGridHelper.AttachStatusBadgePainting(dgvBangGia, nameof(BangGiaNuocDTO.TenTrangThai));
 
         dgvChiTietBac.AutoGenerateColumns = false;
         dgvChiTietBac.Columns.Clear();
         dgvChiTietBac.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(ChiTietBacGiaDTO.TenNhomDoiTuong),
-            HeaderText = "Nhóm đối tượng",
+            HeaderText = "Nhóm đối tượng sử dụng nước",
             ReadOnly = true,
-            FillWeight = 150
+            FillWeight = 165
         });
         dgvChiTietBac.Columns.Add(new DataGridViewTextBoxColumn
         {
@@ -93,22 +121,28 @@ public partial class frmBangGia : Form
             DataPropertyName = nameof(ChiTietBacGiaDTO.KhoangMucHienThi),
             HeaderText = "Định mức tiêu thụ (1 hộ chuẩn)",
             ReadOnly = true,
-            FillWeight = 160
+            FillWeight = 165
         });
         dgvChiTietBac.Columns.Add(new DataGridViewTextBoxColumn
         {
             Name = "colDonGia",
             DataPropertyName = nameof(ChiTietBacGiaDTO.DonGia),
-            HeaderText = "Đơn giá (VNĐ/m³) [Cho phép nhập]",
+            HeaderText = "Đơn giá (VNĐ/m³)",
             ReadOnly = false,
-            FillWeight = 135,
+            FillWeight = 140,
             DefaultCellStyle = new DataGridViewCellStyle
             {
                 Format = "N0",
-                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(3, 105, 161)
             }
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvChiTietBac,
+            allowSort: false,
+            nameof(ChiTietBacGiaDTO.BacThu),
+            nameof(ChiTietBacGiaDTO.DonGia));
     }
 
     private void frmBangGia_Load(object? sender, EventArgs e)
@@ -120,29 +154,39 @@ public partial class frmBangGia : Form
             return;
         }
 
-        dtpNgayHieuLuc.Value = DateTime.Today;
         TaiDanhSachBangGia();
     }
 
-    private void TaiDanhSachBangGia()
+    private void TaiDanhSachBangGia(int? keepSelectedMaBangGia = null)
     {
         try
         {
             _isBinding = true;
-            _isDraftNewMode = false;
-            List<BangGiaNuocDTO> ds = _bangGiaBll.LayDanhSachBangGia();
-            dgvBangGia.DataSource = ds;
+            List<BangGiaNuocDTO> raw = _bangGiaBll.LayDanhSachBangGia();
+            _dsBangGia = UiGridHelper.SortListByProperty(raw, _sortProperty, _sortAscending);
+            dgvBangGia.DataSource = _dsBangGia;
+            UiGridHelper.ApplySortGlyphs(dgvBangGia, _sortProperty, _sortAscending);
             _isBinding = false;
 
-            if (ds.Count > 0)
+            if (_dsBangGia.Count > 0)
             {
-                dgvBangGia.ClearSelection();
-                dgvBangGia.Rows[0].Selected = true;
-                NapChiTietBangGia(ds[0]);
+                int targetIdx = 0;
+                if (keepSelectedMaBangGia.HasValue)
+                {
+                    int found = _dsBangGia.FindIndex(x => x.MaBangGia == keepSelectedMaBangGia.Value);
+                    if (found >= 0) targetIdx = found;
+                }
+
+                UiGridHelper.SelectRowSafe(dgvBangGia, targetIdx);
+                NapChiTietBangGia(_dsBangGia[targetIdx]);
             }
             else
             {
-                ChuyenCheDoSoanMoi();
+                _selectedMaBangGia = 0;
+                dgvChiTietBac.DataSource = null;
+                btnKichHoat.Enabled = false;
+                btnXoaBangGia.Enabled = false;
+                btnLuuDonGia.Visible = false;
             }
         }
         catch (Exception ex)
@@ -154,130 +198,72 @@ public partial class frmBangGia : Form
 
     private void NapChiTietBangGia(BangGiaNuocDTO bg)
     {
-        _isDraftNewMode = false;
         _selectedMaBangGia = bg.MaBangGia;
+
+        // UC-04: Nếu MaBangGia đã tồn tại trong bảng HoaDon thì vô hiệu hóa sửa/xóa và nhắc tạo đợt giá mới
         bool daLapHoaDon = _bangGiaBll.KiemTraDaPhatSinhHoaDon(bg.MaBangGia);
 
         var dsBac = new BindingList<ChiTietBacGiaDTO>(_bangGiaBll.LayChiTietTheoBangGia(bg.MaBangGia));
         dgvChiTietBac.DataSource = dsBac;
 
-        dgvChiTietBac.Columns["colDonGia"]!.ReadOnly = daLapHoaDon;
+        var colDonGia = dgvChiTietBac.Columns["colDonGia"]!;
+        colDonGia.ReadOnly = daLapHoaDon;
+        colDonGia.HeaderText = daLapHoaDon
+            ? "Đơn giá (VNĐ/m³) [Đã khóa]"
+            : "Đơn giá (VNĐ/m³) [Cho phép sửa]";
+
+        btnLuuDonGia.Visible = !daLapHoaDon;
         btnLuuDonGia.Enabled = !daLapHoaDon;
         btnXoaBangGia.Enabled = !daLapHoaDon && !bg.DangApDung;
         btnKichHoat.Enabled = !bg.DangApDung;
 
-        lblChiTietTitle.Text = $"CHI TIẾT BẬC GIÁ CỦA BIỂU GIÁ #{bg.MaBangGia}";
+        lblChiTietTitle.Text = $"CHI TIẾT 7 BẬC GIÁ — BIỂU GIÁ #{bg.MaBangGia}";
         lblGhiChuSuaGia.ForeColor = daLapHoaDon ? UiHelper.DangerColor : UiHelper.SuccessColor;
         lblGhiChuSuaGia.Text = daLapHoaDon
-            ? "🔒 Đã tồn tại trong Hóa đơn — Vô hiệu hóa sửa/xóa. Hãy bấm '📝 Soạn bộ bậc mới' để tạo đợt giá mới!"
-            : "✏️ Chưa phát sinh Hóa đơn — Cho phép sửa đơn giá hoặc xóa bảng giá nháp.";
-    }
+            ? "🔒 Đã tồn tại trong Hóa đơn (UC-04) — Không thể sửa/xóa. Hãy bấm '+ Tạo đợt giá mới' ở thanh trên để ban hành giá mới."
+            : "✏️ Bản nháp chưa phát sinh Hóa đơn — Nhấp vào cột Đơn giá bên dưới để chỉnh sửa rồi bấm 'Lưu cập nhật Đơn giá'.";
 
-    private void ChuyenCheDoSoanMoi()
-    {
-        _isDraftNewMode = true;
-        dgvBangGia.ClearSelection();
-
-        List<ChiTietBacGiaDTO> draft = _selectedMaBangGia > 0
-            ? _bangGiaBll.LayChiTietTheoBangGia(_selectedMaBangGia)
-                .Select(x => new ChiTietBacGiaDTO
-                {
-                    NhomDoiTuong = x.NhomDoiTuong,
-                    BacThu = x.BacThu,
-                    TuMuc = x.TuMuc,
-                    DenMuc = x.DenMuc,
-                    DonGia = x.DonGia
-                }).ToList()
-            : _bangGiaBll.TaoDanhSachBacMacDinh();
-
-        if (draft.Count == 0)
-            draft = _bangGiaBll.TaoDanhSachBacMacDinh();
-
-        dgvChiTietBac.DataSource = new BindingList<ChiTietBacGiaDTO>(draft);
-        dgvChiTietBac.Columns["colDonGia"]!.ReadOnly = false;
-        btnLuuDonGia.Enabled = false;
-        btnXoaBangGia.Enabled = false;
-        btnKichHoat.Enabled = false;
-
-        lblChiTietTitle.Text = "SOẠN THẢO BỘ BẬC GIÁ CHO BIỂU GIÁ MỚI";
-        lblGhiChuSuaGia.ForeColor = UiHelper.PrimaryColor;
-        lblGhiChuSuaGia.Text = "✏️ Hãy sửa cột Đơn giá bên dưới, điền Tên biểu giá ở góc phải rồi bấm '+ Lưu tạo Bảng giá mới'.";
-        txtTenBangGia.Focus();
+        pnlDetailHeader.PerformLayout();
     }
 
     private void dgvBangGia_SelectionChanged(object? sender, EventArgs e)
     {
-        if (_isBinding || dgvBangGia.CurrentRow?.DataBoundItem is not BangGiaNuocDTO bg)
-            return;
-        NapChiTietBangGia(bg);
+        if (_isBinding) return;
+        BangGiaNuocDTO? bg = UiGridHelper.GetSelectedItem<BangGiaNuocDTO>(dgvBangGia);
+        if (bg != null)
+            NapChiTietBangGia(bg);
     }
 
-    private void btnSoanMoi_Click(object? sender, EventArgs e)
+    private void dgvBangGia_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
     {
-        ChuyenCheDoSoanMoi();
-    }
+        if (e.ColumnIndex < 0 || _dsBangGia.Count == 0) return;
+        string prop = dgvBangGia.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
 
-    private void btnTaoBangGia_Click(object? sender, EventArgs e)
-    {
-        dgvChiTietBac.EndEdit();
-
-        try
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
+            _sortAscending = !_sortAscending;
+        else
         {
-            List<ChiTietBacGiaDTO> dsBac;
-            if (_isDraftNewMode && dgvChiTietBac.DataSource is BindingList<ChiTietBacGiaDTO> draftList && draftList.Count > 0)
-            {
-                dsBac = draftList.Select(x => new ChiTietBacGiaDTO
-                {
-                    NhomDoiTuong = x.NhomDoiTuong,
-                    BacThu = x.BacThu,
-                    TuMuc = x.TuMuc,
-                    DenMuc = x.DenMuc,
-                    DonGia = x.DonGia
-                }).ToList();
-            }
-            else if (_selectedMaBangGia > 0)
-            {
-                dsBac = _bangGiaBll.LayChiTietTheoBangGia(_selectedMaBangGia)
-                    .Select(x => new ChiTietBacGiaDTO
-                    {
-                        NhomDoiTuong = x.NhomDoiTuong,
-                        BacThu = x.BacThu,
-                        TuMuc = x.TuMuc,
-                        DenMuc = x.DenMuc,
-                        DonGia = x.DonGia
-                    }).ToList();
-                if (dsBac.Count == 0) dsBac = _bangGiaBll.TaoDanhSachBacMacDinh();
-            }
-            else
-            {
-                dsBac = _bangGiaBll.TaoDanhSachBacMacDinh();
-            }
-
-            var bgMoi = new BangGiaNuocDTO
-            {
-                TenBangGia = txtTenBangGia.Text,
-                NgayHieuLuc = dtpNgayHieuLuc.Value.Date,
-                TyLeVAT = nudTyLeVAT.Value,
-                TyLePhiBVMT = nudTyLeBVMT.Value,
-                DangApDung = chkApDungNgay.Checked,
-                GhiChu = txtGhiChu.Text
-            };
-
-            int maMoi = _bangGiaBll.ThemBangGiaMoi(bgMoi, dsBac);
-            txtTenBangGia.Clear();
-            txtGhiChu.Clear();
-            UiHelper.ShowInfo($"Đã tạo mới Bảng giá #{maMoi} thành công!");
-            TaiDanhSachBangGia();
+            _sortProperty = prop;
+            _sortAscending = true;
         }
-        catch (Exception ex)
+
+        int? curId = UiGridHelper.GetSelectedItem<BangGiaNuocDTO>(dgvBangGia)?.MaBangGia;
+        TaiDanhSachBangGia(keepSelectedMaBangGia: curId);
+    }
+
+    private void btnTaoMoiModal_Click(object? sender, EventArgs e)
+    {
+        using var dlg = new frmBangGiaDialog(templateMaBangGia: _selectedMaBangGia);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            UiHelper.ShowWarning(ex.Message);
+            TaiDanhSachBangGia(keepSelectedMaBangGia: dlg.CreatedMaBangGia);
         }
     }
 
     private void btnLuuDonGia_Click(object? sender, EventArgs e)
     {
-        if (_selectedMaBangGia <= 0 || _isDraftNewMode) return;
+        if (_selectedMaBangGia <= 0) return;
         dgvChiTietBac.EndEdit();
 
         if (dgvChiTietBac.DataSource is not BindingList<ChiTietBacGiaDTO> list)
@@ -287,7 +273,7 @@ public partial class frmBangGia : Form
         {
             _bangGiaBll.CapNhatDonGiaCacBac(_selectedMaBangGia, null, list.ToList());
             UiHelper.ShowInfo("Đã lưu cập nhật đơn giá các bậc thành công!");
-            TaiDanhSachBangGia();
+            TaiDanhSachBangGia(keepSelectedMaBangGia: _selectedMaBangGia);
         }
         catch (Exception ex)
         {
@@ -297,8 +283,8 @@ public partial class frmBangGia : Form
 
     private void btnXoaBangGia_Click(object? sender, EventArgs e)
     {
-        if (dgvBangGia.CurrentRow?.DataBoundItem is not BangGiaNuocDTO bg)
-            return;
+        BangGiaNuocDTO? bg = UiGridHelper.GetSelectedItem<BangGiaNuocDTO>(dgvBangGia);
+        if (bg == null) return;
 
         if (!UiHelper.Confirm($"Bạn có chắc chắn muốn xóa bảng giá nháp '{bg.TenBangGia}' (chưa phát sinh hóa đơn)?"))
             return;
@@ -317,8 +303,8 @@ public partial class frmBangGia : Form
 
     private void btnKichHoat_Click(object? sender, EventArgs e)
     {
-        if (dgvBangGia.CurrentRow?.DataBoundItem is not BangGiaNuocDTO bg)
-            return;
+        BangGiaNuocDTO? bg = UiGridHelper.GetSelectedItem<BangGiaNuocDTO>(dgvBangGia);
+        if (bg == null) return;
 
         if (!UiHelper.Confirm(
                 $"Xác nhận kích hoạt áp dụng biểu giá '{bg.TenBangGia}'?\r\n" +
@@ -331,11 +317,45 @@ public partial class frmBangGia : Form
         {
             _bangGiaBll.KichHoatApDung(bg.MaBangGia);
             UiHelper.ShowInfo($"Đã kích hoạt biểu giá '{bg.TenBangGia}' thành công!");
-            TaiDanhSachBangGia();
+            TaiDanhSachBangGia(keepSelectedMaBangGia: bg.MaBangGia);
         }
         catch (Exception ex)
         {
             UiHelper.ShowWarning(ex.Message);
+        }
+    }
+
+    private void btnXuatExcel_Click(object? sender, EventArgs e)
+    {
+        if (dgvChiTietBac.DataSource is BindingList<ChiTietBacGiaDTO> dsBac && dsBac.Count > 0)
+        {
+            UiGridHelper.ExportFilteredListToCsv(dsBac.ToList(), dgvChiTietBac, $"ChiTietBangGia_{_selectedMaBangGia}");
+        }
+        else
+        {
+            UiGridHelper.ExportFilteredListToCsv(_dsBangGia, dgvBangGia, "DanhSachBangGiaNuoc");
+        }
+    }
+
+    private void btnTaiLai_Click(object? sender, EventArgs e) =>
+        TaiDanhSachBangGia(keepSelectedMaBangGia: _selectedMaBangGia > 0 ? _selectedMaBangGia : null);
+
+    private void frmBangGia_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.F5)
+        {
+            e.SuppressKeyPress = true;
+            btnTaiLai_Click(sender, EventArgs.Empty);
+        }
+        else if (e.Control && e.KeyCode == Keys.N)
+        {
+            e.SuppressKeyPress = true;
+            btnTaoMoiModal_Click(sender, EventArgs.Empty);
+        }
+        else if (e.Control && e.KeyCode == Keys.E)
+        {
+            e.SuppressKeyPress = true;
+            btnXuatExcel_Click(sender, EventArgs.Empty);
         }
     }
 }

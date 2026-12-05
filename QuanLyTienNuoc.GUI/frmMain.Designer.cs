@@ -121,6 +121,7 @@ partial class frmMain
         lblPageTitle.ForeColor = Color.FromArgb(15, 23, 42);
         lblPageTitle.Location = new Point(20, 14);
         lblPageTitle.Text = "TỔNG QUAN HỆ THỐNG";
+        lblPageTitle.UseMnemonic = false;
 
         // lblClock
         lblClock.Anchor = AnchorStyles.Top | AnchorStyles.Right;

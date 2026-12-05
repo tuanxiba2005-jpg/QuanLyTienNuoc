@@ -22,6 +22,7 @@ public partial class frmChiTietHoaDon : Form
         UiHelper.StyleDataGridView(dgvChiTietBac, readOnly: true);
         UiHelper.StyleButton(btnInHoaDon, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnDong, UiHelper.NeutralColor);
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotLuoi();
     }

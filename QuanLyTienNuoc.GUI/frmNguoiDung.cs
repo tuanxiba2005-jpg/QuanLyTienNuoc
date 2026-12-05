@@ -4,31 +4,33 @@ using QuanLyTienNuoc.DTO;
 namespace QuanLyTienNuoc.GUI;
 
 /// <summary>
-/// Form Quản lý Người dùng &amp; Phân quyền 4 vai trò (Dành riêng cho Admin)
+/// Form Quản lý Người dùng &amp; Phân quyền mẫu chuẩn phần mềm doanh nghiệp:
+/// - DataGridView rộng 100% chiều ngang hiển thị đầy đủ mọi cột không bị cắt '...'
+/// - Tích hợp Status Badge bo tròn, Sắp xếp cột (Sort), Phân trang (Pagination) và Xuất Excel (CSV UTF-8 BOM)
+/// - Thao tác Thêm mới / Sửa qua hộp thoại Modal frmNguoiDungDialog (nhấp đúp dòng mở nhanh Sửa)
 /// </summary>
 public partial class frmNguoiDung : Form
 {
     private readonly NguoiDungBLL _nguoiDungBll = new();
-    private int _selectedMaND = 0;
-    private bool _isBinding = false;
+    private List<NguoiDungDTO> _fullFilteredList = new();
+    private string _sortProperty = nameof(NguoiDungDTO.MaND);
+    private bool _sortAscending = true;
+    private bool _isBinding;
 
-    private sealed record ComboItem(string Value, string Text)
-    {
-        public override string ToString() => Text;
-    }
+    private sealed record ComboItem(string Value, string Text);
 
     public frmNguoiDung()
     {
         InitializeComponent();
 
-        UiHelper.StyleDataGridView(dgvNguoiDung, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvNguoiDung, readOnly: true);
         UiHelper.StyleButton(btnTimKiem, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnTaiLai, UiHelper.NeutralColor);
-        UiHelper.StyleButton(btnNhapMoi, UiHelper.NeutralColor);
-        UiHelper.StyleButton(btnThem, UiHelper.SuccessColor);
-        UiHelper.StyleButton(btnCapNhat, UiHelper.PrimaryColor);
+        UiHelper.StyleButton(btnThemMoi, UiHelper.SuccessColor);
+        UiHelper.StyleButton(btnSua, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnKhoaMo, UiHelper.WarningColor);
-        UiHelper.StyleButton(btnResetMK, Color.FromArgb(71, 85, 105));
+        UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotDataGridView();
         KhoiTaoComboBox();
@@ -42,82 +44,89 @@ public partial class frmNguoiDung : Form
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.MaND),
-            HeaderText = "Mã",
-            FillWeight = 45
+            HeaderText = "Mã ND",
+            FillWeight = 48
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.TenDangNhap),
             HeaderText = "Tên đăng nhập",
-            FillWeight = 95
+            FillWeight = 100,
+            DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 58, 138)
+            }
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.HoTen),
-            HeaderText = "Họ và tên",
-            FillWeight = 140
+            HeaderText = "Họ và tên nhân viên",
+            FillWeight = 155
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.TenVaiTro),
-            HeaderText = "Vai trò",
-            FillWeight = 125
+            HeaderText = "Vai trò phân quyền",
+            FillWeight = 155
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.SoDienThoai),
-            HeaderText = "Điện thoại",
-            FillWeight = 90
+            HeaderText = "Số điện thoại",
+            FillWeight = 95
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.Email),
-            HeaderText = "Email",
-            FillWeight = 125
+            HeaderText = "Email công vụ",
+            FillWeight = 145
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
+            Name = "colTrangThai",
             DataPropertyName = nameof(NguoiDungDTO.TenTrangThai),
             HeaderText = "Trạng thái",
-            FillWeight = 90
+            FillWeight = 115
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.NgayTao),
             HeaderText = "Ngày tạo",
             FillWeight = 85,
-            DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
+            DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Format = "dd/MM/yyyy",
+                Alignment = DataGridViewContentAlignment.MiddleCenter
+            }
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(dgvNguoiDung, allowSort: true, nameof(NguoiDungDTO.MaND));
+        UiGridHelper.AttachStatusBadgePainting(dgvNguoiDung, nameof(NguoiDungDTO.TenTrangThai));
     }
 
     private void KhoiTaoComboBox()
     {
         _isBinding = true;
 
-        var roles = new List<ComboItem>
+        var filterRoles = new List<ComboItem>
         {
+            new("", "-- Tất cả vai trò --"),
             new(AppConstants.VaiTro.Admin, "Quản trị viên (Admin)"),
             new(AppConstants.VaiTro.GhiChiSo, "Nhân viên ghi chỉ số"),
             new(AppConstants.VaiTro.KeToan, "Kế toán công nợ & hóa đơn"),
             new(AppConstants.VaiTro.ThuNgan, "Thu ngân quầy thu")
         };
-        cboVaiTro.DataSource = roles;
-        cboVaiTro.ValueMember = nameof(ComboItem.Value);
-        cboVaiTro.DisplayMember = nameof(ComboItem.Text);
-
-        var filterRoles = new List<ComboItem> { new("", "-- Tất cả vai trò --") };
-        filterRoles.AddRange(roles);
         cboLocVaiTro.DataSource = filterRoles;
         cboLocVaiTro.ValueMember = nameof(ComboItem.Value);
         cboLocVaiTro.DisplayMember = nameof(ComboItem.Text);
 
-        var filterStatus = new List<ComboItem>
+        cboLocTrangThai.DataSource = new List<ComboItem>
         {
             new("", "-- Tất cả --"),
             new("1", "Đang hoạt động"),
             new("0", "Đã khóa")
         };
-        cboLocTrangThai.DataSource = filterStatus;
         cboLocTrangThai.ValueMember = nameof(ComboItem.Value);
         cboLocTrangThai.DisplayMember = nameof(ComboItem.Text);
 
@@ -133,10 +142,10 @@ public partial class frmNguoiDung : Form
             return;
         }
 
-        TaiDanhSach();
+        TaiDanhSach(resetPage: true);
     }
 
-    private void TaiDanhSach()
+    private void TaiDanhSach(bool resetPage = false, int? keepSelectedMaND = null)
     {
         try
         {
@@ -151,108 +160,129 @@ public partial class frmNguoiDung : Form
                 _ => null
             };
 
-            _isBinding = true;
-            List<NguoiDungDTO> ds = _nguoiDungBll.LayDanhSach(txtTimKiem.Text, vaiTro, trangThai);
-            dgvNguoiDung.DataSource = ds;
-            lblTongSo.Text = $"Tổng số: {ds.Count} tài khoản";
-            _isBinding = false;
+            List<NguoiDungDTO> raw = _nguoiDungBll.LayDanhSach(txtTimKiem.Text, vaiTro, trangThai);
+            _fullFilteredList = UiGridHelper.SortListByProperty(raw, _sortProperty, _sortAscending);
 
-            if (ds.Count > 0)
-            {
-                dgvNguoiDung.ClearSelection();
-                dgvNguoiDung.Rows[0].Selected = true;
-                HienThiChiTiet(ds[0]);
-            }
-            else
-            {
-                ChuyenCheDoNhapMoi();
-            }
+            HienThiTrangHienTai(resetPage, keepSelectedMaND);
         }
         catch (Exception ex)
         {
-            _isBinding = false;
             UiHelper.ShowError($"Không thể tải danh sách người dùng: {ex.Message}");
         }
     }
 
-    private void HienThiChiTiet(NguoiDungDTO nd)
+    private void HienThiTrangHienTai(bool resetPage = false, int? keepSelectedMaND = null)
     {
-        _selectedMaND = nd.MaND;
-        lblFormTitle.Text = $"CẬP NHẬT TÀI KHOẢN #{nd.MaND}";
-        txtTenDangNhap.Text = nd.TenDangNhap;
-        txtTenDangNhap.ReadOnly = true;
-        txtTenDangNhap.BackColor = Color.FromArgb(241, 245, 249);
+        _isBinding = true;
+        List<NguoiDungDTO> pageItems = pagination.ApplyPaging(_fullFilteredList, resetPage);
+        dgvNguoiDung.DataSource = pageItems;
 
-        txtMatKhauKhoiTao.Text = string.Empty;
-        txtMatKhauKhoiTao.Enabled = false;
-        txtMatKhauKhoiTao.PlaceholderText = "(Dùng nút Đặt lại mật khẩu bên dưới)";
+        // Cập nhật mũi tên chỉ hướng sắp xếp trên tiêu đề cột
+        foreach (DataGridViewColumn col in dgvNguoiDung.Columns)
+        {
+            col.HeaderCell.SortGlyphDirection =
+                string.Equals(col.DataPropertyName, _sortProperty, StringComparison.OrdinalIgnoreCase)
+                    ? (_sortAscending ? SortOrder.Ascending : SortOrder.Descending)
+                    : SortOrder.None;
+        }
 
-        txtHoTen.Text = nd.HoTen;
-        txtSoDienThoai.Text = nd.SoDienThoai ?? string.Empty;
-        txtEmail.Text = nd.Email ?? string.Empty;
-        cboVaiTro.SelectedValue = nd.VaiTro;
-        bool laTaiKhoanDangNhap = nd.MaND == UserSession.MaND;
-        chkTrangThai.Checked = nd.TrangThai;
-        chkTrangThai.Enabled = !laTaiKhoanDangNhap;
+        if (pageItems.Count > 0)
+        {
+            int targetIdx = 0;
+            if (keepSelectedMaND.HasValue)
+            {
+                int found = pageItems.FindIndex(x => x.MaND == keepSelectedMaND.Value);
+                if (found >= 0) targetIdx = found;
+            }
 
-        btnThem.Enabled = false;
-        btnCapNhat.Enabled = true;
-        btnKhoaMo.Enabled = !laTaiKhoanDangNhap;
-        btnResetMK.Enabled = true;
-        btnKhoaMo.Text = laTaiKhoanDangNhap
-            ? "Đang đăng nhập"
-            : (nd.TrangThai ? "Khóa tài khoản" : "Mở khóa tài khoản");
+            dgvNguoiDung.ClearSelection();
+            dgvNguoiDung.CurrentCell = dgvNguoiDung.Rows[targetIdx].Cells[0];
+            dgvNguoiDung.Rows[targetIdx].Selected = true;
+        }
+
+        _isBinding = false;
+        CapNhatTrangThaiNutHanhDong();
     }
 
-    private void ChuyenCheDoNhapMoi()
+    private NguoiDungDTO? LayNguoiDungDangChon()
     {
-        _selectedMaND = 0;
-        lblFormTitle.Text = "THÊM TÀI KHOẢN MỚI";
-        txtTenDangNhap.Clear();
-        txtTenDangNhap.ReadOnly = false;
-        txtTenDangNhap.BackColor = Color.White;
+        if (dgvNguoiDung.CurrentRow?.DataBoundItem is NguoiDungDTO cur)
+            return cur;
 
-        txtMatKhauKhoiTao.Enabled = true;
-        txtMatKhauKhoiTao.Text = "123456";
-        txtMatKhauKhoiTao.PlaceholderText = "Nhập mật khẩu khởi tạo (>= 6 ký tự)";
+        if (dgvNguoiDung.SelectedRows.Count > 0 &&
+            dgvNguoiDung.SelectedRows[0].DataBoundItem is NguoiDungDTO sel)
+        {
+            return sel;
+        }
 
-        txtHoTen.Clear();
-        txtSoDienThoai.Clear();
-        txtEmail.Clear();
-        cboVaiTro.SelectedValue = AppConstants.VaiTro.GhiChiSo;
-        chkTrangThai.Checked = true;
-        chkTrangThai.Enabled = true;
+        return null;
+    }
 
-        btnThem.Enabled = true;
-        btnCapNhat.Enabled = false;
-        btnKhoaMo.Enabled = false;
-        btnResetMK.Enabled = false;
-        txtTenDangNhap.Focus();
+    private void CapNhatTrangThaiNutHanhDong()
+    {
+        NguoiDungDTO? nd = LayNguoiDungDangChon();
+        if (nd != null)
+        {
+            btnSua.Enabled = true;
+
+            bool laTaiKhoanHienTai = nd.MaND == UserSession.MaND;
+            btnKhoaMo.Enabled = !laTaiKhoanHienTai;
+            btnKhoaMo.Text = laTaiKhoanHienTai
+                ? "🔒 Đang đăng nhập"
+                : (nd.TrangThai ? "🔒 Khóa tài khoản" : "🔓 Mở khóa tài khoản");
+            flpActionsRight.PerformLayout();
+        }
+        else
+        {
+            btnSua.Enabled = false;
+            btnKhoaMo.Enabled = false;
+            btnKhoaMo.Text = "🔒 Khóa tài khoản";
+            flpActionsRight.PerformLayout();
+        }
     }
 
     private void dgvNguoiDung_SelectionChanged(object? sender, EventArgs e)
     {
-        if (_isBinding || dgvNguoiDung.CurrentRow?.DataBoundItem is not NguoiDungDTO nd)
-            return;
-
-        HienThiChiTiet(nd);
+        if (!_isBinding)
+            CapNhatTrangThaiNutHanhDong();
     }
 
-    private void dgvNguoiDung_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    private void dgvNguoiDung_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
     {
-        if (e.RowIndex < 0 || dgvNguoiDung.Rows[e.RowIndex].DataBoundItem is not NguoiDungDTO nd)
-            return;
+        if (e.RowIndex >= 0)
+            MoHopThoaiSua();
+    }
 
-        if (!nd.TrangThai && e.CellStyle != null)
+    private void dgvNguoiDung_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+    {
+        if (e.ColumnIndex < 0) return;
+        string prop = dgvNguoiDung.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
+
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
         {
-            e.CellStyle.ForeColor = Color.FromArgb(185, 28, 28);
+            _sortAscending = !_sortAscending;
         }
+        else
+        {
+            _sortProperty = prop;
+            _sortAscending = true;
+        }
+
+        int? curId = (dgvNguoiDung.CurrentRow?.DataBoundItem as NguoiDungDTO)?.MaND;
+        _fullFilteredList = UiGridHelper.SortListByProperty(_fullFilteredList, _sortProperty, _sortAscending);
+        HienThiTrangHienTai(resetPage: false, keepSelectedMaND: curId);
+    }
+
+    private void pagination_PageChanged(object? sender, EventArgs e)
+    {
+        HienThiTrangHienTai(resetPage: false);
     }
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
         if (!_isBinding && IsHandleCreated)
-            TaiDanhSach();
+            TaiDanhSach(resetPage: true);
     }
 
     private void txtTimKiem_KeyDown(object? sender, KeyEventArgs e)
@@ -260,11 +290,11 @@ public partial class frmNguoiDung : Form
         if (e.KeyCode == Keys.Enter)
         {
             e.SuppressKeyPress = true;
-            TaiDanhSach();
+            TaiDanhSach(resetPage: true);
         }
     }
 
-    private void btnTimKiem_Click(object? sender, EventArgs e) => TaiDanhSach();
+    private void btnTimKiem_Click(object? sender, EventArgs e) => TaiDanhSach(resetPage: true);
 
     private void btnTaiLai_Click(object? sender, EventArgs e)
     {
@@ -272,71 +302,50 @@ public partial class frmNguoiDung : Form
         txtTimKiem.Clear();
         cboLocVaiTro.SelectedIndex = 0;
         cboLocTrangThai.SelectedIndex = 0;
+        _sortProperty = nameof(NguoiDungDTO.MaND);
+        _sortAscending = true;
         _isBinding = false;
-        TaiDanhSach();
+        TaiDanhSach(resetPage: true);
     }
 
-    private void btnNhapMoi_Click(object? sender, EventArgs e)
+    private void btnThemMoi_Click(object? sender, EventArgs e)
     {
-        dgvNguoiDung.ClearSelection();
-        ChuyenCheDoNhapMoi();
-    }
-
-    private void btnThem_Click(object? sender, EventArgs e)
-    {
-        try
+        using var dlg = new frmNguoiDungDialog(editingUser: null);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            var nd = new NguoiDungDTO
-            {
-                TenDangNhap = txtTenDangNhap.Text,
-                HoTen = txtHoTen.Text,
-                SoDienThoai = txtSoDienThoai.Text,
-                Email = txtEmail.Text,
-                VaiTro = cboVaiTro.SelectedValue?.ToString() ?? AppConstants.VaiTro.GhiChiSo,
-                TrangThai = chkTrangThai.Checked
-            };
-
-            _nguoiDungBll.ThemNguoiDung(nd, txtMatKhauKhoiTao.Text);
-            UiHelper.ShowInfo($"Đã thêm tài khoản '{nd.TenDangNhap}' thành công!");
-            TaiDanhSach();
-        }
-        catch (Exception ex)
-        {
-            UiHelper.ShowWarning(ex.Message);
+            TaiDanhSach(resetPage: false);
         }
     }
 
-    private void btnCapNhat_Click(object? sender, EventArgs e)
+    private void btnSua_Click(object? sender, EventArgs e) => MoHopThoaiSua();
+
+    private void MoHopThoaiSua()
     {
-        if (_selectedMaND <= 0) return;
-
-        try
+        NguoiDungDTO? nd = LayNguoiDungDangChon();
+        if (nd == null)
         {
-            var nd = new NguoiDungDTO
-            {
-                MaND = _selectedMaND,
-                TenDangNhap = txtTenDangNhap.Text,
-                HoTen = txtHoTen.Text,
-                SoDienThoai = txtSoDienThoai.Text,
-                Email = txtEmail.Text,
-                VaiTro = cboVaiTro.SelectedValue?.ToString() ?? AppConstants.VaiTro.GhiChiSo,
-                TrangThai = chkTrangThai.Checked
-            };
-
-            _nguoiDungBll.CapNhatNguoiDung(nd);
-            UiHelper.ShowInfo("Đã lưu cập nhật thông tin tài khoản thành công!");
-            TaiDanhSach();
+            UiHelper.ShowWarning("Vui lòng chọn một tài khoản trên bảng để sửa.");
+            return;
         }
-        catch (Exception ex)
+
+        using var dlg = new frmNguoiDungDialog(editingUser: nd);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            UiHelper.ShowWarning(ex.Message);
+            TaiDanhSach(resetPage: false, keepSelectedMaND: nd.MaND);
         }
     }
 
     private void btnKhoaMo_Click(object? sender, EventArgs e)
     {
-        if (dgvNguoiDung.CurrentRow?.DataBoundItem is not NguoiDungDTO nd)
+        NguoiDungDTO? nd = LayNguoiDungDangChon();
+        if (nd == null)
             return;
+
+        if (nd.MaND == UserSession.MaND)
+        {
+            UiHelper.ShowWarning("Không thể tự khóa tài khoản đang đăng nhập của chính bạn (BR-01).");
+            return;
+        }
 
         bool trangThaiMoi = !nd.TrangThai;
         string actionName = trangThaiMoi ? "MỞ KHÓA" : "KHÓA";
@@ -348,7 +357,7 @@ public partial class frmNguoiDung : Form
         {
             _nguoiDungBll.DoiTrangThaiKhoa(nd.MaND, trangThaiMoi);
             UiHelper.ShowInfo($"Đã {actionName.ToLower()} tài khoản '{nd.TenDangNhap}'.");
-            TaiDanhSach();
+            TaiDanhSach(resetPage: false, keepSelectedMaND: nd.MaND);
         }
         catch (Exception ex)
         {
@@ -356,22 +365,33 @@ public partial class frmNguoiDung : Form
         }
     }
 
-    private void btnResetMK_Click(object? sender, EventArgs e)
+    private void btnXuatExcel_Click(object? sender, EventArgs e)
     {
-        if (dgvNguoiDung.CurrentRow?.DataBoundItem is not NguoiDungDTO nd)
-            return;
+        UiGridHelper.ExportFilteredListToCsv(_fullFilteredList, dgvNguoiDung, "DanhSachNguoiDung");
+    }
 
-        if (!UiHelper.Confirm($"Đặt lại mật khẩu của tài khoản '{nd.TenDangNhap}' về mặc định '123456'?"))
-            return;
-
-        try
+    private void frmNguoiDung_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.F5)
         {
-            _nguoiDungBll.DatLaiMatKhau(nd.MaND, "123456");
-            UiHelper.ShowInfo($"Đã đặt lại mật khẩu cho '{nd.TenDangNhap}' về '123456' (SHA-256).");
+            e.SuppressKeyPress = true;
+            TaiDanhSach(resetPage: false);
         }
-        catch (Exception ex)
+        else if ((e.Control && e.KeyCode == Keys.F) || e.KeyCode == Keys.F3)
         {
-            UiHelper.ShowWarning(ex.Message);
+            e.SuppressKeyPress = true;
+            txtTimKiem.Focus();
+            txtTimKiem.SelectAll();
+        }
+        else if (e.Control && e.KeyCode == Keys.N)
+        {
+            e.SuppressKeyPress = true;
+            btnThemMoi_Click(sender, EventArgs.Empty);
+        }
+        else if (e.Control && e.KeyCode == Keys.E)
+        {
+            e.SuppressKeyPress = true;
+            btnXuatExcel_Click(sender, EventArgs.Empty);
         }
     }
 }

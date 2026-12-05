@@ -28,11 +28,14 @@ partial class frmCongNoQuaHan
         pnlAlert = new Panel();
         lblThongKeQuaHan = new Label();
         pnlCenter = new Panel();
+        pnlTableCard = new Panel();
         dgvQuaHan = new DataGridView();
+        pagination = new PaginationControl();
         pnlFilter.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)nudMinNgayQuaHan).BeginInit();
         pnlAlert.SuspendLayout();
         pnlCenter.SuspendLayout();
+        pnlTableCard.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvQuaHan).BeginInit();
         SuspendLayout();
 
@@ -127,14 +130,25 @@ partial class frmCongNoQuaHan
 
         // pnlCenter
         pnlCenter.BackColor = Color.FromArgb(241, 245, 249);
-        pnlCenter.Controls.Add(dgvQuaHan);
+        pnlCenter.Controls.Add(pnlTableCard);
         pnlCenter.Dock = DockStyle.Fill;
         pnlCenter.Padding = new Padding(12);
+
+        // pnlTableCard
+        pnlTableCard.BackColor = Color.White;
+        pnlTableCard.Controls.Add(dgvQuaHan);
+        pnlTableCard.Controls.Add(pagination);
+        pnlTableCard.Dock = DockStyle.Fill;
 
         // dgvQuaHan
         dgvQuaHan.Dock = DockStyle.Fill;
         dgvQuaHan.CellDoubleClick += dgvQuaHan_CellDoubleClick;
         dgvQuaHan.CellFormatting += dgvQuaHan_CellFormatting;
+        dgvQuaHan.ColumnHeaderMouseClick += dgvQuaHan_ColumnHeaderMouseClick;
+
+        // pagination
+        pagination.Dock = DockStyle.Bottom;
+        pagination.PageChanged += pagination_PageChanged;
 
         // frmCongNoQuaHan
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -154,6 +168,7 @@ partial class frmCongNoQuaHan
         ((System.ComponentModel.ISupportInitialize)nudMinNgayQuaHan).EndInit();
         pnlAlert.ResumeLayout(false);
         pnlCenter.ResumeLayout(false);
+        pnlTableCard.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)dgvQuaHan).EndInit();
         ResumeLayout(false);
     }
@@ -171,5 +186,7 @@ partial class frmCongNoQuaHan
     private Panel pnlAlert;
     private Label lblThongKeQuaHan;
     private Panel pnlCenter;
+    private Panel pnlTableCard;
     private DataGridView dgvQuaHan;
+    private PaginationControl pagination;
 }

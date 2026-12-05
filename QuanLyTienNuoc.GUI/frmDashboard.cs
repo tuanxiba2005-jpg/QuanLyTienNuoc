@@ -19,6 +19,7 @@ public partial class frmDashboard : Form
         InitializeComponent();
         UiHelper.EnableDoubleBuffer(pnlChartCanvas);
         UiHelper.StyleButton(btnLamMoi, UiHelper.PrimaryColor);
+        UiGridHelper.DisableMnemonicsRecursive(this);
     }
 
     private void frmDashboard_Load(object? sender, EventArgs e)
@@ -43,6 +44,7 @@ public partial class frmDashboard : Form
             var btn = new Button
             {
                 Text = text,
+                UseMnemonic = false,
                 Height = 46,
                 Width = Math.Max(220, flpQuickActions.ClientSize.Width - 12),
                 Margin = new Padding(0, 4, 0, 6),

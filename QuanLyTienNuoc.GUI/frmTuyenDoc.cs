@@ -4,12 +4,16 @@ using QuanLyTienNuoc.DTO;
 namespace QuanLyTienNuoc.GUI;
 
 /// <summary>
-/// Form Quản lý Tuyến đọc và gán Nhân viên GhiChiSo phụ trách (Vai trò Admin)
+/// Form Quản lý Tuyến đọc chuẩn Nhóm A:
+/// - Bảng rộng 100% chiều ngang + Status Badge + Phân trang + Sắp xếp + Xuất Excel CSV UTF-8 BOM
+/// - Thêm/Sửa qua hộp thoại Modal frmTuyenDocDialog, giữ nguyên ràng buộc UC-03
 /// </summary>
 public partial class frmTuyenDoc : Form
 {
     private readonly TuyenDocBLL _tuyenDocBll = new();
-    private string? _selectedMaTuyen;
+    private List<TuyenDocDTO> _fullFilteredList = new();
+    private string _sortProperty = nameof(TuyenDocDTO.MaTuyen);
+    private bool _sortAscending = true;
     private bool _isBinding;
 
     private sealed record NhanVienItem(int MaND, string DisplayText);
@@ -18,13 +22,15 @@ public partial class frmTuyenDoc : Form
     public frmTuyenDoc()
     {
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvTuyenDoc, readOnly: true);
+
+        UiGridHelper.ApplyEnterpriseStyle(dgvTuyenDoc, readOnly: true);
         UiHelper.StyleButton(btnTimKiem, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnTaiLai, UiHelper.NeutralColor);
-        UiHelper.StyleButton(btnNhapMoi, UiHelper.NeutralColor);
-        UiHelper.StyleButton(btnThem, UiHelper.SuccessColor);
-        UiHelper.StyleButton(btnCapNhat, UiHelper.PrimaryColor);
+        UiHelper.StyleButton(btnThemMoi, UiHelper.SuccessColor);
+        UiHelper.StyleButton(btnSua, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnNgungKichHoat, UiHelper.WarningColor);
+        UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotDataGridView();
     }
@@ -38,32 +44,40 @@ public partial class frmTuyenDoc : Form
         {
             DataPropertyName = nameof(TuyenDocDTO.MaTuyen),
             HeaderText = "Mã tuyến",
-            FillWeight = 65
+            FillWeight = 70,
+            DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 58, 138)
+            }
         });
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(TuyenDocDTO.TenTuyen),
             HeaderText = "Tên tuyến đọc",
-            FillWeight = 160
+            FillWeight = 170
         });
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(TuyenDocDTO.KhuVuc),
             HeaderText = "Khu vực địa bàn",
-            FillWeight = 130
+            FillWeight = 155
         });
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(TuyenDocDTO.TenNVPhuTrach),
-            HeaderText = "Nhân viên Ghi chỉ số",
-            FillWeight = 130
+            HeaderText = "Nhân viên Ghi chỉ số phụ trách",
+            FillWeight = 150
         });
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(TuyenDocDTO.TenTrangThai),
             HeaderText = "Trạng thái",
-            FillWeight = 95
+            FillWeight = 105
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(dgvTuyenDoc, allowSort: true);
+        UiGridHelper.AttachStatusBadgePainting(dgvTuyenDoc, nameof(TuyenDocDTO.TenTrangThai));
     }
 
     private void frmTuyenDoc_Load(object? sender, EventArgs e)
@@ -76,7 +90,7 @@ public partial class frmTuyenDoc : Form
         }
 
         NapDanhSachComboBox();
-        TaiDanhSach();
+        TaiDanhSach(resetPage: true);
     }
 
     private void NapDanhSachComboBox()
@@ -85,16 +99,6 @@ public partial class frmTuyenDoc : Form
         try
         {
             List<NguoiDungDTO> dsGhiSo = _tuyenDocBll.LayDanhSachNhanVienGhiChiSo(chiLayDangHoatDong: false);
-
-            var nvEditList = new List<NhanVienItem> { new(0, "-- Chưa phân công --") };
-            foreach (var nv in dsGhiSo.Where(x => x.TrangThai))
-            {
-                nvEditList.Add(new NhanVienItem(nv.MaND, $"{nv.HoTen} ({nv.TenDangNhap})"));
-            }
-            cboNVPhuTrach.DataSource = nvEditList;
-            cboNVPhuTrach.ValueMember = nameof(NhanVienItem.MaND);
-            cboNVPhuTrach.DisplayMember = nameof(NhanVienItem.DisplayText);
-
             var nvFilterList = new List<NhanVienItem> { new(0, "-- Tất cả NV ghi số --") };
             foreach (var nv in dsGhiSo)
             {
@@ -119,7 +123,7 @@ public partial class frmTuyenDoc : Form
         }
     }
 
-    private void TaiDanhSach()
+    private void TaiDanhSach(bool resetPage = false, string? keepSelectedMaTuyen = null)
     {
         try
         {
@@ -132,93 +136,93 @@ public partial class frmTuyenDoc : Form
                 _ => null
             };
 
-            _isBinding = true;
-            List<TuyenDocDTO> ds = _tuyenDocBll.LayDanhSach(txtTimKiem.Text, maNV, trangThai);
-            dgvTuyenDoc.DataSource = ds;
-            lblTongSo.Text = $"Tổng số: {ds.Count} tuyến đọc";
-            _isBinding = false;
-
-            if (ds.Count > 0)
-            {
-                dgvTuyenDoc.ClearSelection();
-                dgvTuyenDoc.Rows[0].Selected = true;
-                HienThiChiTiet(ds[0]);
-            }
-            else
-            {
-                ChuyenCheDoNhapMoi();
-            }
+            List<TuyenDocDTO> raw = _tuyenDocBll.LayDanhSach(txtTimKiem.Text, maNV, trangThai);
+            _fullFilteredList = UiGridHelper.SortListByProperty(raw, _sortProperty, _sortAscending);
+            HienThiTrangHienTai(resetPage, keepSelectedMaTuyen);
         }
         catch (Exception ex)
         {
-            _isBinding = false;
             UiHelper.ShowError($"Không thể tải danh sách tuyến đọc: {ex.Message}");
         }
     }
 
-    private void HienThiChiTiet(TuyenDocDTO td)
+    private void HienThiTrangHienTai(bool resetPage = false, string? keepSelectedMaTuyen = null)
     {
-        _selectedMaTuyen = td.MaTuyen;
-        lblFormTitle.Text = $"CẬP NHẬT TUYẾN: {td.MaTuyen}";
+        _isBinding = true;
+        List<TuyenDocDTO> pageItems = pagination.ApplyPaging(_fullFilteredList, resetPage);
+        dgvTuyenDoc.DataSource = pageItems;
+        UiGridHelper.ApplySortGlyphs(dgvTuyenDoc, _sortProperty, _sortAscending);
 
-        txtMaTuyen.Text = td.MaTuyen;
-        txtMaTuyen.ReadOnly = true;
-        txtMaTuyen.BackColor = Color.FromArgb(241, 245, 249);
+        if (pageItems.Count > 0)
+        {
+            int targetIdx = 0;
+            if (!string.IsNullOrWhiteSpace(keepSelectedMaTuyen))
+            {
+                int found = pageItems.FindIndex(x => string.Equals(x.MaTuyen, keepSelectedMaTuyen, StringComparison.OrdinalIgnoreCase));
+                if (found >= 0) targetIdx = found;
+            }
+            UiGridHelper.SelectRowSafe(dgvTuyenDoc, targetIdx);
+        }
 
-        txtTenTuyen.Text = td.TenTuyen;
-        txtKhuVuc.Text = td.KhuVuc ?? string.Empty;
-        cboNVPhuTrach.SelectedValue = td.MaNVPhuTrach ?? 0;
-        if (cboNVPhuTrach.SelectedIndex < 0) cboNVPhuTrach.SelectedIndex = 0;
-        chkTrangThai.Checked = td.TrangThai;
-
-        btnThem.Enabled = false;
-        btnCapNhat.Enabled = true;
-        btnNgungKichHoat.Enabled = true;
-        btnNgungKichHoat.Text = td.TrangThai ? "Ngừng hoạt động" : "Kích hoạt lại";
+        _isBinding = false;
+        CapNhatTrangThaiNutHanhDong();
     }
 
-    private void ChuyenCheDoNhapMoi()
+    private void CapNhatTrangThaiNutHanhDong()
     {
-        _selectedMaTuyen = null;
-        lblFormTitle.Text = "THÊM TUYẾN ĐỌC MỚI";
-
-        txtMaTuyen.Clear();
-        txtMaTuyen.ReadOnly = false;
-        txtMaTuyen.BackColor = Color.White;
-
-        txtTenTuyen.Clear();
-        txtKhuVuc.Clear();
-        if (cboNVPhuTrach.Items.Count > 0) cboNVPhuTrach.SelectedIndex = 0;
-        chkTrangThai.Checked = true;
-
-        btnThem.Enabled = true;
-        btnCapNhat.Enabled = false;
-        btnNgungKichHoat.Enabled = false;
-        txtMaTuyen.Focus();
+        TuyenDocDTO? td = UiGridHelper.GetSelectedItem<TuyenDocDTO>(dgvTuyenDoc);
+        if (td != null)
+        {
+            btnSua.Enabled = true;
+            btnNgungKichHoat.Enabled = true;
+            btnNgungKichHoat.Text = td.TrangThai ? "⏸ Ngừng hoạt động" : "▶ Kích hoạt lại";
+        }
+        else
+        {
+            btnSua.Enabled = false;
+            btnNgungKichHoat.Enabled = false;
+            btnNgungKichHoat.Text = "⏸ Ngừng hoạt động";
+        }
+        flpActionsRight.PerformLayout();
     }
 
     private void dgvTuyenDoc_SelectionChanged(object? sender, EventArgs e)
     {
-        if (_isBinding || dgvTuyenDoc.CurrentRow?.DataBoundItem is not TuyenDocDTO td)
-            return;
-        HienThiChiTiet(td);
+        if (!_isBinding)
+            CapNhatTrangThaiNutHanhDong();
     }
 
-    private void dgvTuyenDoc_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    private void dgvTuyenDoc_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
     {
-        if (e.RowIndex < 0 || dgvTuyenDoc.Rows[e.RowIndex].DataBoundItem is not TuyenDocDTO td)
-            return;
-
-        if (!td.TrangThai && e.CellStyle != null)
-        {
-            e.CellStyle.ForeColor = Color.FromArgb(185, 28, 28);
-        }
+        if (e.RowIndex >= 0)
+            MoHopThoaiSua();
     }
+
+    private void dgvTuyenDoc_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+    {
+        if (e.ColumnIndex < 0) return;
+        string prop = dgvTuyenDoc.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
+
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
+            _sortAscending = !_sortAscending;
+        else
+        {
+            _sortProperty = prop;
+            _sortAscending = true;
+        }
+
+        string? curMa = UiGridHelper.GetSelectedItem<TuyenDocDTO>(dgvTuyenDoc)?.MaTuyen;
+        _fullFilteredList = UiGridHelper.SortListByProperty(_fullFilteredList, _sortProperty, _sortAscending);
+        HienThiTrangHienTai(resetPage: false, keepSelectedMaTuyen: curMa);
+    }
+
+    private void pagination_PageChanged(object? sender, EventArgs e) => HienThiTrangHienTai(resetPage: false);
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
         if (!_isBinding && IsHandleCreated)
-            TaiDanhSach();
+            TaiDanhSach(resetPage: true);
     }
 
     private void txtTimKiem_KeyDown(object? sender, KeyEventArgs e)
@@ -226,79 +230,54 @@ public partial class frmTuyenDoc : Form
         if (e.KeyCode == Keys.Enter)
         {
             e.SuppressKeyPress = true;
-            TaiDanhSach();
+            TaiDanhSach(resetPage: true);
         }
     }
 
-    private void btnTimKiem_Click(object? sender, EventArgs e) => TaiDanhSach();
+    private void btnTimKiem_Click(object? sender, EventArgs e) => TaiDanhSach(resetPage: true);
 
     private void btnTaiLai_Click(object? sender, EventArgs e)
     {
         _isBinding = true;
         txtTimKiem.Clear();
-        if (cboLocNV.Items.Count > 0) cboLocNV.SelectedIndex = 0;
-        if (cboLocTrangThai.Items.Count > 0) cboLocTrangThai.SelectedIndex = 0;
+        _sortProperty = nameof(TuyenDocDTO.MaTuyen);
+        _sortAscending = true;
         _isBinding = false;
         NapDanhSachComboBox();
-        TaiDanhSach();
+        TaiDanhSach(resetPage: true);
     }
 
-    private void btnNhapMoi_Click(object? sender, EventArgs e)
+    private void btnThemMoi_Click(object? sender, EventArgs e)
     {
-        dgvTuyenDoc.ClearSelection();
-        ChuyenCheDoNhapMoi();
-    }
-
-    private TuyenDocDTO DocDuLieuTuForm()
-    {
-        int? maNV = cboNVPhuTrach.SelectedValue is int id && id > 0 ? id : null;
-        return new TuyenDocDTO
+        using var dlg = new frmTuyenDocDialog(editingTuyen: null);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            MaTuyen = txtMaTuyen.Text,
-            TenTuyen = txtTenTuyen.Text,
-            KhuVuc = txtKhuVuc.Text,
-            MaNVPhuTrach = maNV,
-            TrangThai = chkTrangThai.Checked
-        };
-    }
-
-    private void btnThem_Click(object? sender, EventArgs e)
-    {
-        try
-        {
-            TuyenDocDTO td = DocDuLieuTuForm();
-            _tuyenDocBll.ThemTuyenDoc(td);
-            UiHelper.ShowInfo($"Đã thêm tuyến đọc '{td.MaTuyen} - {td.TenTuyen}' thành công!");
-            TaiDanhSach();
-        }
-        catch (Exception ex)
-        {
-            UiHelper.ShowWarning(ex.Message);
+            TaiDanhSach(resetPage: false);
         }
     }
 
-    private void btnCapNhat_Click(object? sender, EventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(_selectedMaTuyen)) return;
+    private void btnSua_Click(object? sender, EventArgs e) => MoHopThoaiSua();
 
-        try
+    private void MoHopThoaiSua()
+    {
+        TuyenDocDTO? td = UiGridHelper.GetSelectedItem<TuyenDocDTO>(dgvTuyenDoc);
+        if (td == null)
         {
-            TuyenDocDTO td = DocDuLieuTuForm();
-            td.MaTuyen = _selectedMaTuyen;
-            _tuyenDocBll.CapNhatTuyenDoc(td);
-            UiHelper.ShowInfo("Cập nhật thông tin tuyến đọc thành công!");
-            TaiDanhSach();
+            UiHelper.ShowWarning("Vui lòng chọn một tuyến đọc trên bảng để sửa.");
+            return;
         }
-        catch (Exception ex)
+
+        using var dlg = new frmTuyenDocDialog(editingTuyen: td);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            UiHelper.ShowWarning(ex.Message);
+            TaiDanhSach(resetPage: false, keepSelectedMaTuyen: td.MaTuyen);
         }
     }
 
     private void btnNgungKichHoat_Click(object? sender, EventArgs e)
     {
-        if (dgvTuyenDoc.CurrentRow?.DataBoundItem is not TuyenDocDTO td)
-            return;
+        TuyenDocDTO? td = UiGridHelper.GetSelectedItem<TuyenDocDTO>(dgvTuyenDoc);
+        if (td == null) return;
 
         bool moi = !td.TrangThai;
         string tenThaoTac = moi ? "KÍCH HOẠT LẠI" : "NGỪNG HOẠT ĐỘNG";
@@ -307,13 +286,44 @@ public partial class frmTuyenDoc : Form
 
         try
         {
+            // UC-03: Chặn ngừng hoạt động nếu tuyến còn Khách hàng đang hoạt động (TrangThai = 1)
             _tuyenDocBll.DoiTrangThaiTuyenDoc(td.MaTuyen, moi);
             UiHelper.ShowInfo($"Đã cập nhật trạng thái tuyến '{td.MaTuyen}'.");
-            TaiDanhSach();
+            TaiDanhSach(resetPage: false, keepSelectedMaTuyen: td.MaTuyen);
         }
         catch (Exception ex)
         {
             UiHelper.ShowWarning(ex.Message);
+        }
+    }
+
+    private void btnXuatExcel_Click(object? sender, EventArgs e)
+    {
+        UiGridHelper.ExportFilteredListToCsv(_fullFilteredList, dgvTuyenDoc, "DanhSachTuyenDoc");
+    }
+
+    private void frmTuyenDoc_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.F5)
+        {
+            e.SuppressKeyPress = true;
+            TaiDanhSach(resetPage: false);
+        }
+        else if ((e.Control && e.KeyCode == Keys.F) || e.KeyCode == Keys.F3)
+        {
+            e.SuppressKeyPress = true;
+            txtTimKiem.Focus();
+            txtTimKiem.SelectAll();
+        }
+        else if (e.Control && e.KeyCode == Keys.N)
+        {
+            e.SuppressKeyPress = true;
+            btnThemMoi_Click(sender, EventArgs.Empty);
+        }
+        else if (e.Control && e.KeyCode == Keys.E)
+        {
+            e.SuppressKeyPress = true;
+            btnXuatExcel_Click(sender, EventArgs.Empty);
         }
     }
 }

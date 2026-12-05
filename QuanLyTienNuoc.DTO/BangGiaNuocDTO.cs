@@ -12,4 +12,6 @@ public class BangGiaNuocDTO
     public decimal TyLePhiBVMT { get; set; } = 10.00m;
     public bool DangApDung { get; set; }
     public string? GhiChu { get; set; }
+
+    public string TenTrangThai => DangApDung ? "Đang áp dụng" : "Lịch sử";
 }

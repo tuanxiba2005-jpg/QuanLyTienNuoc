@@ -30,20 +30,24 @@ partial class frmNhatKyHeThong
         cboGioiHan = new ComboBox();
         btnTimKiem = new Button();
         btnLamMoi = new Button();
+        btnXuatExcel = new Button();
         pnlBottom = new Panel();
         lblChiTietHeader = new Label();
         txtChiTietLog = new TextBox();
         pnlCenter = new Panel();
+        pnlTableCard = new Panel();
         dgvNhatKy = new DataGridView();
-        lblTongLog = new Label();
+        pagination = new PaginationControl();
         pnlFilter.SuspendLayout();
         pnlBottom.SuspendLayout();
         pnlCenter.SuspendLayout();
+        pnlTableCard.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvNhatKy).BeginInit();
         SuspendLayout();
 
         // pnlFilter
         pnlFilter.BackColor = Color.White;
+        pnlFilter.Controls.Add(btnXuatExcel);
         pnlFilter.Controls.Add(btnLamMoi);
         pnlFilter.Controls.Add(btnTimKiem);
         pnlFilter.Controls.Add(cboGioiHan);
@@ -148,9 +152,15 @@ partial class frmNhatKyHeThong
 
         // btnLamMoi
         btnLamMoi.Location = new Point(784, 49);
-        btnLamMoi.Size = new Size(115, 32);
+        btnLamMoi.Size = new Size(110, 32);
         btnLamMoi.Text = "Đặt lại lọc";
         btnLamMoi.Click += btnLamMoi_Click;
+
+        // btnXuatExcel
+        btnXuatExcel.Location = new Point(902, 49);
+        btnXuatExcel.Size = new Size(125, 32);
+        btnXuatExcel.Text = "📥 Xuất Excel";
+        btnXuatExcel.Click += btnXuatExcel_Click;
 
         // pnlBottom
         pnlBottom.BackColor = Color.White;
@@ -179,39 +189,44 @@ partial class frmNhatKyHeThong
 
         // pnlCenter
         pnlCenter.BackColor = Color.FromArgb(241, 245, 249);
-        pnlCenter.Controls.Add(dgvNhatKy);
-        pnlCenter.Controls.Add(lblTongLog);
+        pnlCenter.Controls.Add(pnlTableCard);
         pnlCenter.Dock = DockStyle.Fill;
         pnlCenter.Padding = new Padding(12);
+
+        // pnlTableCard
+        pnlTableCard.BackColor = Color.White;
+        pnlTableCard.Controls.Add(dgvNhatKy);
+        pnlTableCard.Controls.Add(pagination);
+        pnlTableCard.Dock = DockStyle.Fill;
 
         // dgvNhatKy
         dgvNhatKy.Dock = DockStyle.Fill;
         dgvNhatKy.SelectionChanged += dgvNhatKy_SelectionChanged;
+        dgvNhatKy.ColumnHeaderMouseClick += dgvNhatKy_ColumnHeaderMouseClick;
 
-        // lblTongLog
-        lblTongLog.Dock = DockStyle.Bottom;
-        lblTongLog.Font = new Font("Segoe UI", 9F);
-        lblTongLog.ForeColor = Color.FromArgb(71, 85, 105);
-        lblTongLog.Height = 24;
-        lblTongLog.Text = "Tổng số: 0 bản ghi nhật ký";
-        lblTongLog.TextAlign = ContentAlignment.BottomLeft;
+        // pagination
+        pagination.Dock = DockStyle.Bottom;
+        pagination.PageChanged += pagination_PageChanged;
 
         // frmNhatKyHeThong
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(241, 245, 249);
-        ClientSize = new Size(1040, 620);
+        ClientSize = new Size(1060, 620);
         Controls.Add(pnlCenter);
         Controls.Add(pnlBottom);
         Controls.Add(pnlFilter);
+        KeyPreview = true;
         Name = "frmNhatKyHeThong";
         Text = "Nhật ký Hệ thống (Audit Log)";
         Load += frmNhatKyHeThong_Load;
+        KeyDown += frmNhatKyHeThong_KeyDown;
         pnlFilter.ResumeLayout(false);
         pnlFilter.PerformLayout();
         pnlBottom.ResumeLayout(false);
         pnlBottom.PerformLayout();
         pnlCenter.ResumeLayout(false);
+        pnlTableCard.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)dgvNhatKy).EndInit();
         ResumeLayout(false);
     }
@@ -231,10 +246,12 @@ partial class frmNhatKyHeThong
     private ComboBox cboGioiHan = null!;
     private Button btnTimKiem = null!;
     private Button btnLamMoi = null!;
+    private Button btnXuatExcel = null!;
     private Panel pnlBottom = null!;
     private Label lblChiTietHeader = null!;
     private TextBox txtChiTietLog = null!;
     private Panel pnlCenter = null!;
+    private Panel pnlTableCard = null!;
     private DataGridView dgvNhatKy = null!;
-    private Label lblTongLog = null!;
+    private PaginationControl pagination = null!;
 }

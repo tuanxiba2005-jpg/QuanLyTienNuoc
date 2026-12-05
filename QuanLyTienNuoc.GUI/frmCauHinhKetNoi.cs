@@ -17,6 +17,7 @@ public partial class frmCauHinhKetNoi : Form
         UiHelper.StyleButton(btnDefault, UiHelper.NeutralColor);
         UiHelper.StyleButton(btnSave, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnClose, Color.FromArgb(148, 163, 184));
+        UiGridHelper.DisableMnemonicsRecursive(this);
     }
 
     private void frmCauHinhKetNoi_Load(object? sender, EventArgs e)

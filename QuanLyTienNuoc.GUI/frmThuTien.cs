@@ -17,6 +17,9 @@ public partial class frmThuTien : Form
 
     private bool _isBinding;
     private ThanhToanDTO? _phieuThuDangIn;
+    private List<CongNoViewDTO> _dsNoHienTai = new();
+    private string _sortProperty = nameof(CongNoViewDTO.SoNgayQuaHan);
+    private bool _sortAscending = false;
 
     private sealed record SelectItem(string Value, string Text);
 
@@ -24,10 +27,11 @@ public partial class frmThuTien : Form
     {
         _preselectedMaHoaDon = preselectedMaHoaDon;
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvCongNo, readOnly: true);
-        UiHelper.StyleDataGridView(dgvPhieuThuGanDay, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvCongNo, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvPhieuThuGanDay, readOnly: true);
         dgvPhieuThuGanDay.ColumnHeadersHeight = 30;
         dgvPhieuThuGanDay.RowTemplate.Height = 28;
+        dgvCongNo.ColumnHeaderMouseClick += dgvCongNo_ColumnHeaderMouseClick;
 
         UiHelper.StyleButton(btnTimKiem, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnTaiLai, UiHelper.NeutralColor);
@@ -35,6 +39,7 @@ public partial class frmThuTien : Form
         UiHelper.StyleButton(btnThuTien, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnXemChiTietBac, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnInLaiBienNhan, Color.FromArgb(51, 65, 85));
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotLuoi();
     }
@@ -110,8 +115,15 @@ public partial class frmThuTien : Form
         {
             DataPropertyName = nameof(CongNoViewDTO.TinhTrangNo),
             HeaderText = "Tình trạng",
-            FillWeight = 78
+            FillWeight = 90
         });
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvCongNo,
+            allowSort: true,
+            nameof(CongNoViewDTO.TongSanLuong),
+            nameof(CongNoViewDTO.TongTien),
+            nameof(CongNoViewDTO.SoNgayQuaHan));
+        UiGridHelper.AttachStatusBadgePainting(dgvCongNo, nameof(CongNoViewDTO.TinhTrangNo));
 
         dgvPhieuThuGanDay.AutoGenerateColumns = false;
         dgvPhieuThuGanDay.Columns.Clear();
@@ -159,6 +171,11 @@ public partial class frmThuTien : Form
             HeaderText = "Thu ngân",
             FillWeight = 100
         });
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvPhieuThuGanDay,
+            allowSort: false,
+            nameof(ThanhToanDTO.MaThanhToan),
+            nameof(ThanhToanDTO.SoTienThu));
     }
 
     private void frmThuTien_Load(object? sender, EventArgs e)
@@ -214,30 +231,31 @@ public partial class frmThuTien : Form
             if (string.IsNullOrEmpty(tenTuyen)) tenTuyen = null;
 
             _isBinding = true;
-            List<CongNoViewDTO> dsNo = _thanhToanBll.TraCuuCongNo(txtTimKiem.Text, maKy, tenTuyen);
-            dgvCongNo.DataSource = dsNo;
+            List<CongNoViewDTO> rawNo = _thanhToanBll.TraCuuCongNo(txtTimKiem.Text, maKy, tenTuyen);
+            _dsNoHienTai = UiGridHelper.SortListByProperty(rawNo, _sortProperty, _sortAscending);
+            dgvCongNo.DataSource = _dsNoHienTai;
+            UiGridHelper.ApplySortGlyphs(dgvCongNo, _sortProperty, _sortAscending);
 
             List<ThanhToanDTO> dsThu = _thanhToanBll.LayPhieuThuGanDay(50, txtTimKiem.Text);
             dgvPhieuThuGanDay.DataSource = dsThu;
             _isBinding = false;
 
-            int soQuaHan = dsNo.Count(x => x.SoNgayQuaHan > 0);
-            decimal tongNo = dsNo.Sum(x => x.TongTien);
+            int soQuaHan = _dsNoHienTai.Count(x => x.SoNgayQuaHan > 0);
+            decimal tongNo = _dsNoHienTai.Sum(x => x.TongTien);
             lblCongNoHeader.Text =
-                $"DANH SÁCH CÔNG NỢ CHƯA THU ({dsNo.Count} HĐ | Quá hạn: {soQuaHan} HĐ | Tổng nợ: {tongNo:N0} đ) — Tô đỏ = Nợ quá hạn";
+                $"DANH SÁCH CÔNG NỢ CHƯA THU ({_dsNoHienTai.Count} HĐ | Quá hạn: {soQuaHan} HĐ | Tổng nợ: {tongNo:N0} đ) — Nền hồng + Badge Đỏ = Quá hạn";
 
-            if (dsNo.Count > 0)
+            if (_dsNoHienTai.Count > 0)
             {
-                dgvCongNo.ClearSelection();
                 int selectIdx = 0;
                 if (!string.IsNullOrWhiteSpace(_preselectedMaHoaDon))
                 {
-                    int found = dsNo.FindIndex(x =>
+                    int found = _dsNoHienTai.FindIndex(x =>
                         string.Equals(x.MaHoaDon, _preselectedMaHoaDon.Trim(), StringComparison.OrdinalIgnoreCase));
                     if (found >= 0) selectIdx = found;
                 }
-                dgvCongNo.Rows[selectIdx].Selected = true;
-                HienThiHoaDonChon(dsNo[selectIdx]);
+                UiGridHelper.SelectRowSafe(dgvCongNo, selectIdx);
+                HienThiHoaDonChon(_dsNoHienTai[selectIdx]);
             }
             else
             {
@@ -411,9 +429,36 @@ public partial class frmThuTien : Form
         MoXemTruocInBienNhan(pt);
     }
 
+    private void dgvCongNo_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+    {
+        if (e.ColumnIndex < 0 || _dsNoHienTai.Count == 0) return;
+        string prop = dgvCongNo.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
+
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
+            _sortAscending = !_sortAscending;
+        else
+        {
+            _sortProperty = prop;
+            _sortAscending = true;
+        }
+
+        string? curMa = UiGridHelper.GetSelectedItem<CongNoViewDTO>(dgvCongNo)?.MaHoaDon;
+        _isBinding = true;
+        _dsNoHienTai = UiGridHelper.SortListByProperty(_dsNoHienTai, _sortProperty, _sortAscending);
+        dgvCongNo.DataSource = _dsNoHienTai;
+        UiGridHelper.ApplySortGlyphs(dgvCongNo, _sortProperty, _sortAscending);
+        int idx = !string.IsNullOrEmpty(curMa)
+            ? Math.Max(0, _dsNoHienTai.FindIndex(x => string.Equals(x.MaHoaDon, curMa, StringComparison.OrdinalIgnoreCase)))
+            : 0;
+        UiGridHelper.SelectRowSafe(dgvCongNo, idx);
+        _isBinding = false;
+        HienThiHoaDonChon(_dsNoHienTai[idx]);
+    }
+
     private void btnXuatExcel_Click(object? sender, EventArgs e)
     {
-        UiHelper.ExportDataGridViewToCsv(dgvCongNo, "DanhSachCongNoChuaThu");
+        UiGridHelper.ExportFilteredListToCsv(_dsNoHienTai, dgvCongNo, "DanhSachCongNoChuaThu");
     }
 
     private void frmThuTien_KeyDown(object? sender, KeyEventArgs e)

@@ -12,6 +12,9 @@ public partial class frmTinhTienHoaDon : Form
     private readonly HoaDonBLL _hoaDonBll = new();
     private readonly KyGhiChiSoBLL _kyBll = new();
     private readonly TuyenDocBLL _tuyenBll = new();
+    private List<HoaDonDTO> _fullFilteredList = new();
+    private string _sortProperty = nameof(HoaDonDTO.MaHoaDon);
+    private bool _sortAscending = false;
     private bool _isBinding;
 
     private sealed record SelectItem(string Value, string Text);
@@ -19,13 +22,14 @@ public partial class frmTinhTienHoaDon : Form
     public frmTinhTienHoaDon()
     {
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvHoaDon, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvHoaDon, readOnly: true);
 
         UiHelper.StyleButton(btnTimKiem, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnPhatHanhHangLoat, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnXemChiTiet, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(30, 58, 138));
         UiHelper.StyleButton(btnHuyHoaDon, UiHelper.DangerColor);
+        UiGridHelper.DisableMnemonicsRecursive(this);
 
         CauHinhCotLuoi();
     }
@@ -115,8 +119,19 @@ public partial class frmTinhTienHoaDon : Form
         {
             DataPropertyName = nameof(HoaDonDTO.TenTrangThaiThanhToan),
             HeaderText = "Trạng thái",
-            FillWeight = 82
+            FillWeight = 95
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvHoaDon,
+            allowSort: true,
+            nameof(HoaDonDTO.SoHoTaiKy),
+            nameof(HoaDonDTO.TongSanLuong),
+            nameof(HoaDonDTO.TienNuocChuaThue),
+            nameof(HoaDonDTO.TienVAT),
+            nameof(HoaDonDTO.TienPhiBVMT),
+            nameof(HoaDonDTO.TongTien));
+        UiGridHelper.AttachStatusBadgePainting(dgvHoaDon, nameof(HoaDonDTO.TenTrangThaiThanhToan));
     }
 
     private void frmTinhTienHoaDon_Load(object? sender, EventArgs e)
@@ -168,7 +183,7 @@ public partial class frmTinhTienHoaDon : Form
         }
     }
 
-    private void TaiDanhSach()
+    private void TaiDanhSach(bool resetPage = true, string? keepSelectedMaHD = null)
     {
         string? maKy = cboKy.SelectedValue?.ToString();
         string? maTuyen = cboTuyen.SelectedValue?.ToString();
@@ -179,9 +194,8 @@ public partial class frmTinhTienHoaDon : Form
 
         try
         {
-            _isBinding = true;
             List<HoaDonDTO> ds = _hoaDonBll.LayDanhSachHoaDon(maKy, maTuyen, tt, txtTuKhoa.Text);
-            dgvHoaDon.DataSource = ds;
+            _fullFilteredList = UiGridHelper.SortListByProperty(ds, _sortProperty, _sortAscending);
 
             int soChoPhatHanh = !string.IsNullOrWhiteSpace(maKy)
                 ? _hoaDonBll.DemChiSoChoPhatHanhHoaDon(maKy, maTuyen)
@@ -191,7 +205,7 @@ public partial class frmTinhTienHoaDon : Form
                 ? $"⚡ Tính tiền & Phát hành HĐ ({soChoPhatHanh} chờ lập)"
                 : "⚡ Tính tiền & Phát hành HĐ hàng loạt";
 
-            var hopLe = ds.Where(x => x.TrangThaiThanhToan != AppConstants.TrangThaiHoaDon.DaHuy).ToList();
+            var hopLe = _fullFilteredList.Where(x => x.TrangThaiThanhToan != AppConstants.TrangThaiHoaDon.DaHuy).ToList();
             decimal tongPhatSinh = hopLe.Sum(x => x.TongTien);
             decimal tongChuaThu = hopLe.Where(x => x.TrangThaiThanhToan == AppConstants.TrangThaiHoaDon.ChuaThu).Sum(x => x.TongTien);
             int tongSL = hopLe.Sum(x => x.TongSanLuong);
@@ -201,8 +215,7 @@ public partial class frmTinhTienHoaDon : Form
                 $"Sản lượng: {tongSL:N0} m³   |   Tổng phát sinh: {tongPhatSinh:N0} đ   |   Còn chưa thu: {tongChuaThu:N0} đ   " +
                 "(Nhấp đúp dòng để xem bảng kê từng bậc & In HĐ)";
 
-            _isBinding = false;
-            CapNhatTrangThaiNutThaoTac();
+            HienThiTrangHienTai(resetPage, keepSelectedMaHD);
         }
         catch (Exception ex)
         {
@@ -211,9 +224,32 @@ public partial class frmTinhTienHoaDon : Form
         }
     }
 
+    private void HienThiTrangHienTai(bool resetPage = false, string? keepSelectedMaHD = null)
+    {
+        _isBinding = true;
+        List<HoaDonDTO> pageItems = pagination.ApplyPaging(_fullFilteredList, resetPage);
+        dgvHoaDon.DataSource = pageItems;
+        UiGridHelper.ApplySortGlyphs(dgvHoaDon, _sortProperty, _sortAscending);
+
+        if (pageItems.Count > 0)
+        {
+            int targetIdx = 0;
+            if (!string.IsNullOrWhiteSpace(keepSelectedMaHD))
+            {
+                int found = pageItems.FindIndex(x => string.Equals(x.MaHoaDon, keepSelectedMaHD, StringComparison.OrdinalIgnoreCase));
+                if (found >= 0) targetIdx = found;
+            }
+            UiGridHelper.SelectRowSafe(dgvHoaDon, targetIdx);
+        }
+
+        _isBinding = false;
+        CapNhatTrangThaiNutThaoTac();
+    }
+
     private void CapNhatTrangThaiNutThaoTac()
     {
-        if (dgvHoaDon.CurrentRow?.DataBoundItem is HoaDonDTO hd)
+        HoaDonDTO? hd = UiGridHelper.GetSelectedItem<HoaDonDTO>(dgvHoaDon);
+        if (hd != null)
         {
             btnXemChiTiet.Enabled = true;
             bool chuaThu = hd.TrangThaiThanhToan == AppConstants.TrangThaiHoaDon.ChuaThu;
@@ -227,6 +263,27 @@ public partial class frmTinhTienHoaDon : Form
             txtLyDoHuy.Enabled = false;
         }
     }
+
+    private void dgvHoaDon_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+    {
+        if (e.ColumnIndex < 0) return;
+        string prop = dgvHoaDon.Columns[e.ColumnIndex].DataPropertyName;
+        if (string.IsNullOrWhiteSpace(prop)) return;
+
+        if (string.Equals(_sortProperty, prop, StringComparison.OrdinalIgnoreCase))
+            _sortAscending = !_sortAscending;
+        else
+        {
+            _sortProperty = prop;
+            _sortAscending = true;
+        }
+
+        string? curMa = UiGridHelper.GetSelectedItem<HoaDonDTO>(dgvHoaDon)?.MaHoaDon;
+        _fullFilteredList = UiGridHelper.SortListByProperty(_fullFilteredList, _sortProperty, _sortAscending);
+        HienThiTrangHienTai(resetPage: false, keepSelectedMaHD: curMa);
+    }
+
+    private void pagination_PageChanged(object? sender, EventArgs e) => HienThiTrangHienTai(resetPage: false);
 
     private void dgvHoaDon_SelectionChanged(object? sender, EventArgs e)
     {
@@ -319,7 +376,7 @@ public partial class frmTinhTienHoaDon : Form
 
     private void btnXuatExcel_Click(object? sender, EventArgs e)
     {
-        UiHelper.ExportDataGridViewToCsv(dgvHoaDon, "DanhSachHoaDonTienNuoc");
+        UiGridHelper.ExportFilteredListToCsv(_fullFilteredList, dgvHoaDon, "DanhSachHoaDonTienNuoc");
     }
 
     private void frmTinhTienHoaDon_KeyDown(object? sender, KeyEventArgs e)

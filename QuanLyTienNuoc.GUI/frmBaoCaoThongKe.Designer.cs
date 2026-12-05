@@ -50,6 +50,7 @@ partial class frmBaoCaoThongKe
         pnlCenter = new Panel();
         lblGridHeader = new Label();
         dgvBaoCao = new DataGridView();
+        pagination = new PaginationControl();
         pnlFilter.SuspendLayout();
         tlpKpi.SuspendLayout();
         pnlKpi1.SuspendLayout();
@@ -294,6 +295,7 @@ partial class frmBaoCaoThongKe
         // pnlCenter
         pnlCenter.BackColor = Color.FromArgb(241, 245, 249);
         pnlCenter.Controls.Add(dgvBaoCao);
+        pnlCenter.Controls.Add(pagination);
         pnlCenter.Controls.Add(lblGridHeader);
         pnlCenter.Dock = DockStyle.Fill;
         pnlCenter.Padding = new Padding(12, 2, 12, 12);
@@ -308,8 +310,13 @@ partial class frmBaoCaoThongKe
         lblGridHeader.Text = "BẢNG THỐNG KÊ CHI TIẾT THEO KỲ & 4 NHÓM ĐỐI TƯỢNG (vw_ThongKeDoanhThuTheoKy)";
         lblGridHeader.TextAlign = ContentAlignment.MiddleLeft;
 
+        // pagination
+        pagination.Dock = DockStyle.Bottom;
+        pagination.PageChanged += pagination_PageChanged;
+
         // dgvBaoCao
         dgvBaoCao.Dock = DockStyle.Fill;
+        dgvBaoCao.ColumnHeaderMouseClick += dgvBaoCao_ColumnHeaderMouseClick;
 
         // frmBaoCaoThongKe
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -379,4 +386,5 @@ partial class frmBaoCaoThongKe
     private Panel pnlCenter;
     private Label lblGridHeader;
     private DataGridView dgvBaoCao;
+    private PaginationControl pagination;
 }

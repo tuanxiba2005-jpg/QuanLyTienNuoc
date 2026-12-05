@@ -10,8 +10,9 @@ public partial class frmKiemThuTinhTien : Form
     public frmKiemThuTinhTien()
     {
         InitializeComponent();
-        UiHelper.StyleDataGridView(dgvKetQua, readOnly: true);
+        UiGridHelper.ApplyEnterpriseStyle(dgvKetQua, readOnly: true);
         UiHelper.StyleButton(btnChayLai, UiHelper.SuccessColor);
+        UiGridHelper.DisableMnemonicsRecursive(this);
         CauHinhCotLuoi();
     }
 
@@ -72,6 +73,16 @@ public partial class frmKiemThuTinhTien : Form
             HeaderText = "Diễn giải bóc tách bậc thang",
             FillWeight = 220
         });
+
+        UiGridHelper.ConfigureColumnAlignmentAndSort(
+            dgvKetQua,
+            allowSort: false,
+            nameof(KetQuaKiemThuCaseDTO.STT),
+            nameof(KetQuaKiemThuCaseDTO.SanLuongKyVong),
+            nameof(KetQuaKiemThuCaseDTO.SanLuongThucTe),
+            nameof(KetQuaKiemThuCaseDTO.TongTienKyVong),
+            nameof(KetQuaKiemThuCaseDTO.TongTienThucTe));
+        UiGridHelper.AttachStatusBadgePainting(dgvKetQua, nameof(KetQuaKiemThuCaseDTO.TrangThaiText));
     }
 
     private void frmKiemThuTinhTien_Load(object? sender, EventArgs e) => ChayKiemThu();
