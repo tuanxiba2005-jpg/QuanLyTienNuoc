@@ -28,6 +28,8 @@ public partial class frmBaoCaoThongKe : Form
         UiGridHelper.ApplyEnterpriseStyle(dgvBaoCao, readOnly: true);
         UiHelper.EnableDoubleBuffer(pnlChartTheoKy);
         UiHelper.EnableDoubleBuffer(pnlChartTheoNhom);
+        pnlChartTheoKy.Resize += (_, _) => pnlChartTheoKy.Invalidate();
+        pnlChartTheoNhom.Resize += (_, _) => pnlChartTheoNhom.Invalidate();
 
         UiHelper.StyleButton(btnThongKe, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnXuatExcel, UiHelper.SuccessColor);
@@ -141,7 +143,7 @@ public partial class frmBaoCaoThongKe : Form
 
     private void frmBaoCaoThongKe_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsAdmin && !UserSession.IsKeToan)
+        if (!UserSession.IsAdmin && !UserSession.IsKeToan && !UserSession.IsKinhDoanh)
         {
             UiHelper.ShowError("Bạn không có quyền truy cập Báo cáo thống kê.");
             Enabled = false;

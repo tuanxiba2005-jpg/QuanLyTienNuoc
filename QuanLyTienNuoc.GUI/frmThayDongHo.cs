@@ -130,9 +130,9 @@ public partial class frmThayDongHo : Form
 
     private void frmThayDongHo_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsKeToan && !UserSession.IsAdmin)
+        if (!UserSession.IsNghiepVu && !UserSession.IsAdmin)
         {
-            UiHelper.ShowError("Bạn không có quyền lập biên bản Thay đồng hồ.");
+            UiHelper.ShowError("Chỉ Bộ phận Nghiệp vụ hoặc Quản trị viên mới có quyền lập biên bản Thay đồng hồ.");
             Enabled = false;
             return;
         }

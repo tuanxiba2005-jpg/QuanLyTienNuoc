@@ -161,7 +161,7 @@ public partial class frmTinhTienHoaDon : Form
             cboKy.ValueMember = nameof(SelectItem.Value);
             cboKy.DisplayMember = nameof(SelectItem.Text);
 
-            var dsTuyen = new List<SelectItem> { new("", "-- Tất cả tuyến --") };
+            var dsTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
             dsTuyen.AddRange(_tuyenBll.LayDanhSach().Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
             cboTuyen.DataSource = dsTuyen;
             cboTuyen.ValueMember = nameof(SelectItem.Value);

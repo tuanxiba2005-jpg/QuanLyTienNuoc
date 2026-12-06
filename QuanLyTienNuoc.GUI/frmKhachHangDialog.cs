@@ -151,8 +151,8 @@ public partial class frmKhachHangDialog : Form
             {
                 _khachHangBll.ThemKhachHang(kh);
                 UiHelper.ShowInfo(
-                    $"Đã thêm khách hàng '{kh.MaKH} - {kh.HoTen}' thành công!\r\n" +
-                    "Tiếp theo, bạn có thể gắn đồng hồ nước cho khách hàng ở mục Quản lý Đồng hồ.");
+                    $"Đã đăng ký khách hàng mới '{kh.MaKH} - {kh.HoTen}' thành công!\r\n" +
+                    "Tiếp theo, hồ sơ được chuyển sang Bộ phận Nghiệp vụ để lắp đặt & gắn đồng hồ nước.");
             }
             else
             {

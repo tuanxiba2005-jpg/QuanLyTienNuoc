@@ -127,10 +127,13 @@ partial class frmKyGhiChiSoDialog
         tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpForm.Dock = DockStyle.Top;
         tlpForm.RowCount = 7;
-        for (int i = 0; i < 7; i++)
-        {
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        }
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         // 1. Tháng
         pnlFieldThang.AutoSize = true;

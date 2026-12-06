@@ -18,6 +18,26 @@ public class DongHoNuocBLL
         return _dongHoDal.LayDanhSach(tuKhoa, maKH, trangThai);
     }
 
+    /// <summary>
+    /// Chỉ lấy danh sách khách hàng đang hoạt động và CHƯA có đồng hồ Đang dùng hoặc Bị hỏng chờ thay
+    /// phục vụ chức năng Gắn đồng hồ mới lần đầu của Bộ phận Nghiệp vụ.
+    /// </summary>
+    public List<KhachHangDTO> LayDanhSachKhachHangChoGanDongHoMoi()
+    {
+        List<KhachHangDTO> dsDangHoatDong = _khachHangDal.LayDanhSach(trangThai: true);
+        List<DongHoNuocDTO> dsDongHo = _dongHoDal.LayDanhSach();
+
+        HashSet<string> maKHDaCoDongHoHienHuu = dsDongHo
+            .Where(d => d.TrangThai == AppConstants.TrangThaiDongHo.DangDung
+                     || d.TrangThai == AppConstants.TrangThaiDongHo.Hong)
+            .Select(d => d.MaKH)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return dsDangHoatDong
+            .Where(k => !maKHDaCoDongHoHienHuu.Contains(k.MaKH))
+            .ToList();
+    }
+
     public int GanDongHoMoiChoKhachHang(DongHoNuocDTO dh)
     {
         ValidateThongSoCoBan(dh);

@@ -36,15 +36,24 @@ public partial class frmDongHoNuocDialog : Form
             lblDialogSub.Text = "Khai báo số Seri, số chữ số bộ đếm và chỉ số khởi tạo cho khách hàng";
             btnLuu.Text = "💾 Gắn đồng hồ mới";
 
-            cboKhachHang.Enabled = true;
-            if (cboKhachHang.Items.Count > 0) cboKhachHang.SelectedIndex = 0;
+            cboKhachHang.Enabled = cboKhachHang.Items.Count > 0;
+            if (cboKhachHang.Items.Count > 0)
+            {
+                cboKhachHang.SelectedIndex = 0;
+                btnLuu.Enabled = true;
+                lblGhiChuTrangThai.Text = "● Chỉ hiển thị khách hàng mới chưa gắn đồng hồ (Trạng thái gắn mới: Đang dùng)";
+                lblGhiChuTrangThai.ForeColor = UiHelper.SuccessColor;
+            }
+            else
+            {
+                btnLuu.Enabled = false;
+                lblGhiChuTrangThai.Text = "⚠ Hiện chưa có hồ sơ khách hàng mới nào đang chờ gắn đồng hồ nước.";
+                lblGhiChuTrangThai.ForeColor = UiHelper.WarningColor;
+            }
 
             cboSoChuSo.SelectedItem = "5";
             nudChiSoKhoiTao.Value = 0;
             dtpNgayLapDat.Value = DateTime.Today;
-
-            lblGhiChuTrangThai.Text = "● Trạng thái gắn mới: Đang dùng (Mỗi khách hàng tối đa 1 đồng hồ Đang dùng)";
-            lblGhiChuTrangThai.ForeColor = UiHelper.SuccessColor;
 
             UiGridHelper.FitVerticalDialogHeight(this, pnlHeader, pnlBody, tlpForm, pnlFooter);
             CenterToParent();
@@ -93,15 +102,24 @@ public partial class frmDongHoNuocDialog : Form
 
     private void NapDanhSachKhachHang()
     {
-        List<KhachHangDTO> dsKH = _khachHangBll.LayDanhSach();
-        var khItems = dsKH
-            .Where(k => _editingDH != null
-                ? string.Equals(k.MaKH, _editingDH.MaKH, StringComparison.OrdinalIgnoreCase)
-                : k.TrangThai)
-            .Select(k => new SelectItem(
-                k.MaKH,
-                $"{k.MaKH} - {k.HoTen}{(string.IsNullOrEmpty(k.SoSeriDongHoDangDung) ? " [Chưa có ĐH]" : $" [ĐH: {k.SoSeriDongHoDangDung}]")}"))
-            .ToList();
+        List<SelectItem> khItems;
+        if (_editingDH == null)
+        {
+            List<KhachHangDTO> dsChoGanMoi = _dongHoBll.LayDanhSachKhachHangChoGanDongHoMoi();
+            khItems = dsChoGanMoi
+                .Select(k => new SelectItem(
+                    k.MaKH,
+                    $"{k.MaKH} - {k.HoTen} ({k.MaTuyen} • {k.DiaChi}) [Chờ lắp ĐH]"))
+                .ToList();
+        }
+        else
+        {
+            List<KhachHangDTO> dsKH = _khachHangBll.LayDanhSach();
+            khItems = dsKH
+                .Where(k => string.Equals(k.MaKH, _editingDH.MaKH, StringComparison.OrdinalIgnoreCase))
+                .Select(k => new SelectItem(k.MaKH, $"{k.MaKH} - {k.HoTen} ({k.MaTuyen})"))
+                .ToList();
+        }
 
         cboKhachHang.DataSource = khItems;
         cboKhachHang.ValueMember = nameof(SelectItem.Value);

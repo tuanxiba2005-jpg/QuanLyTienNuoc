@@ -64,14 +64,14 @@ partial class frmGhiChiSo
         // lblTuyen
         lblTuyen.AutoSize = true;
         lblTuyen.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-        lblTuyen.Location = new Point(240, 22);
-        lblTuyen.Text = "Tuyến phân công:";
+        lblTuyen.Location = new Point(236, 22);
+        lblTuyen.Text = "Khu vực phân công:";
 
         // cboTuyenPhanCong
         cboTuyenPhanCong.DropDownStyle = ComboBoxStyle.DropDownList;
         cboTuyenPhanCong.Font = new Font("Segoe UI", 9.5F);
-        cboTuyenPhanCong.Location = new Point(358, 18);
-        cboTuyenPhanCong.Size = new Size(195, 25);
+        cboTuyenPhanCong.Location = new Point(364, 18);
+        cboTuyenPhanCong.Size = new Size(190, 25);
         cboTuyenPhanCong.SelectedIndexChanged += BoLoc_Changed;
 
         // btnTaiDanhSach
@@ -99,7 +99,7 @@ partial class frmGhiChiSo
         btnLuuToanTuyen.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         btnLuuToanTuyen.Location = new Point(1056, 14);
         btnLuuToanTuyen.Size = new Size(175, 36);
-        btnLuuToanTuyen.Text = "💾 Lưu tuyến (Ctrl+S)";
+        btnLuuToanTuyen.Text = "💾 Lưu khu vực (Ctrl+S)";
         btnLuuToanTuyen.Click += btnLuuToanTuyen_Click;
 
         // pnlFooter

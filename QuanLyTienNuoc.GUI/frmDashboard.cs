@@ -18,6 +18,7 @@ public partial class frmDashboard : Form
     {
         InitializeComponent();
         UiHelper.EnableDoubleBuffer(pnlChartCanvas);
+        pnlChartCanvas.Resize += (_, _) => pnlChartCanvas.Invalidate();
         UiHelper.StyleButton(btnLamMoi, UiHelper.PrimaryColor);
         UiGridHelper.DisableMnemonicsRecursive(this);
     }
@@ -64,23 +65,37 @@ public partial class frmDashboard : Form
         {
             case AppConstants.VaiTro.Admin:
                 AddTile("📊  Xem Báo cáo Doanh thu & Biểu đồ", UiHelper.PrimaryColor, "BaoCao");
+                AddTile("🏦  Đối soát Sổ quỹ & Phiếu thu", Color.FromArgb(22, 163, 74), "DoiSoat");
                 AddTile("💧  Quản lý Bảng giá & Bậc thang nước", Color.FromArgb(30, 58, 138), "BangGia");
-                AddTile("🗺️  Phân công Tuyến đọc chỉ số", Color.FromArgb(79, 70, 229), "TuyenDoc");
+                AddTile("🗺️  Quản lý Khu vực cấp nước", Color.FromArgb(79, 70, 229), "KhuVuc");
                 AddTile("👥  Quản lý Người dùng & Phân quyền", Color.FromArgb(51, 65, 85), "NguoiDung");
-                AddTile("🛡️  Tra cứu Nhật ký Hệ thống (Audit)", UiHelper.NeutralColor, "NhatKy");
+                break;
+
+            case AppConstants.VaiTro.KinhDoanh:
+                AddTile("🏘️  Quản lý Hồ sơ Khách hàng & Hợp đồng", UiHelper.SuccessColor, "KhachHang");
+                AddTile("🗺️  Quản lý Khu vực & Phân công ghi số", Color.FromArgb(30, 58, 138), "KhuVuc");
+                AddTile("⏰  Theo dõi Khách hàng Nợ quá hạn", UiHelper.DangerColor, "CongNoQuaHan");
+                AddTile("💧  Tra cứu Bảng giá nước hiện hành", UiHelper.PrimaryColor, "BangGia");
+                AddTile("📊  Thống kê Sản lượng theo Đối tượng", Color.FromArgb(79, 70, 229), "BaoCao");
+                break;
+
+            case AppConstants.VaiTro.NghiepVu:
+                AddTile("⚠️  Kiểm duyệt Chỉ số nước bất thường", UiHelper.WarningColor, "DuyetChiSo");
+                AddTile("📅  Mở / Chốt Kỳ ghi chỉ số hàng tháng", UiHelper.PrimaryColor, "KyGhi");
+                AddTile("⏱️  Quản lý Đồng hồ nước khách hàng", UiHelper.SuccessColor, "DongHo");
+                AddTile("🔄  Lập biên bản Thay đồng hồ giữa kỳ", Color.FromArgb(79, 70, 229), "ThayDongHo");
                 break;
 
             case AppConstants.VaiTro.GhiChiSo:
                 AddTile("⌨️  Nhập nhanh Chỉ số nước (Phím Enter)", UiHelper.SuccessColor, "NhapChiSo");
-                AddTile("🖨️  Xem & In Sổ ghi chỉ số giấy", UiHelper.PrimaryColor, "InSoGhi");
+                AddTile("🖨️  Xem Khu vực & In Sổ ghi chỉ số giấy", UiHelper.PrimaryColor, "InSoGhi");
                 break;
 
             case AppConstants.VaiTro.KeToan:
                 AddTile("🧾  Tính tiền & Phát hành Hóa đơn hàng loạt", UiHelper.SuccessColor, "HoaDon");
-                AddTile("⚠️  Kiểm duyệt Chỉ số nước bất thường", UiHelper.WarningColor, "DuyetChiSo");
-                AddTile("📅  Mở / Chốt Kỳ ghi chỉ số hàng tháng", UiHelper.PrimaryColor, "KyGhi");
-                AddTile("🏘️  Quản lý Hồ sơ Khách hàng", Color.FromArgb(30, 58, 138), "KhachHang");
-                AddTile("🔄  Lập biên bản Thay đồng hồ giữa kỳ", Color.FromArgb(79, 70, 229), "ThayDongHo");
+                AddTile("🏦  Đối soát Phiếu thu & Chốt Sổ quỹ", Color.FromArgb(30, 58, 138), "DoiSoat");
+                AddTile("📊  Báo cáo Doanh thu, Thuế VAT & BVMT", UiHelper.PrimaryColor, "BaoCao");
+                AddTile("⏰  Theo dõi Công nợ tồn đọng quá hạn", UiHelper.WarningColor, "CongNoQuaHan");
                 break;
 
             case AppConstants.VaiTro.ThuNgan:

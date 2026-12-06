@@ -92,7 +92,7 @@ partial class frmKhachHangDialog
         lblDialogSub.Font = new Font("Segoe UI", 9F);
         lblDialogSub.ForeColor = Color.FromArgb(186, 230, 253);
         lblDialogSub.Padding = new Padding(0, 4, 0, 0);
-        lblDialogSub.Text = "Khai báo thông tin hộ dùng nước, nhóm đối tượng áp giá và tuyến đọc";
+        lblDialogSub.Text = "Khai báo thông tin hộ dùng nước, nhóm đối tượng áp giá và khu vực cấp nước";
 
         // pnlFooter
         pnlFooter.AutoSize = true;
@@ -141,10 +141,16 @@ partial class frmKhachHangDialog
         tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpForm.Dock = DockStyle.Top;
         tlpForm.RowCount = 10;
-        for (int i = 0; i < 10; i++)
-        {
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        }
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         // 1. Mã KH
         pnlFieldMaKH.AutoSize = true;
@@ -301,7 +307,7 @@ partial class frmKhachHangDialog
         lblTuyen.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
         lblTuyen.ForeColor = Color.FromArgb(30, 41, 59);
         lblTuyen.Padding = new Padding(0, 0, 0, 3);
-        lblTuyen.Text = "Tuyến đọc quản lý (*)";
+        lblTuyen.Text = "Khu vực cấp nước quản lý (*)";
 
         cboMaTuyen.Dock = DockStyle.Top;
         cboMaTuyen.DropDownStyle = ComboBoxStyle.DropDownList;

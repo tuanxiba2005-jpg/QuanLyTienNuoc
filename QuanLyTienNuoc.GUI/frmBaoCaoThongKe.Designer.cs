@@ -272,7 +272,6 @@ partial class frmBaoCaoThongKe
 
         pnlChartTheoKy.Dock = DockStyle.Fill;
         pnlChartTheoKy.Paint += pnlChartTheoKy_Paint;
-        pnlChartTheoKy.Resize += (_, _) => pnlChartTheoKy.Invalidate();
 
         // pnlChartRightWrap
         pnlChartRightWrap.BackColor = Color.White;
@@ -290,7 +289,6 @@ partial class frmBaoCaoThongKe
 
         pnlChartTheoNhom.Dock = DockStyle.Fill;
         pnlChartTheoNhom.Paint += pnlChartTheoNhom_Paint;
-        pnlChartTheoNhom.Resize += (_, _) => pnlChartTheoNhom.Invalidate();
 
         // pnlCenter
         pnlCenter.BackColor = Color.FromArgb(241, 245, 249);

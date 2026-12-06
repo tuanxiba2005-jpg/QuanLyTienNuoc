@@ -109,9 +109,9 @@ public partial class frmDongHoNuoc : Form
 
     private void frmDongHoNuoc_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsKeToan && !UserSession.IsAdmin)
+        if (!UserSession.IsNghiepVu && !UserSession.IsAdmin)
         {
-            UiHelper.ShowError("Bạn không có quyền truy cập chức năng Quản lý Đồng hồ nước.");
+            UiHelper.ShowError("Chỉ Bộ phận Nghiệp vụ hoặc Quản trị viên mới có quyền Quản lý Đồng hồ nước.");
             Enabled = false;
             return;
         }
@@ -294,6 +294,16 @@ public partial class frmDongHoNuoc : Form
 
     private void btnGanMoi_Click(object? sender, EventArgs e)
     {
+        List<KhachHangDTO> dsChoLap = _dongHoBll.LayDanhSachKhachHangChoGanDongHoMoi();
+        if (dsChoLap.Count == 0)
+        {
+            UiHelper.ShowInfo(
+                "Hiện tại tất cả khách hàng đang hoạt động trên hệ thống đều đã được gắn đồng hồ nước!\r\n\r\n" +
+                "• Chức năng '+ Gắn đồng hồ mới' chỉ hiển thị hồ sơ khách hàng mới do Bộ phận Kinh doanh đăng ký chưa lắp đồng hồ.\r\n" +
+                "• Nếu khách hàng cần đổi đồng hồ cũ/hỏng sang đồng hồ mới, vui lòng sử dụng chức năng '🔄 Thay đồng hồ'.");
+            return;
+        }
+
         using var dlg = new frmDongHoNuocDialog(editingDH: null);
         if (dlg.ShowDialog(this) == DialogResult.OK)
         {

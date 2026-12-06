@@ -101,14 +101,14 @@ partial class frmThuTien
         // lblTuyen
         lblTuyen.AutoSize = true;
         lblTuyen.Font = new Font("Segoe UI", 9.5F);
-        lblTuyen.Location = new Point(440, 21);
-        lblTuyen.Text = "Tuyến:";
+        lblTuyen.Location = new Point(436, 21);
+        lblTuyen.Text = "Khu vực:";
 
         // cboLocTuyen
         cboLocTuyen.DropDownStyle = ComboBoxStyle.DropDownList;
         cboLocTuyen.Font = new Font("Segoe UI", 9.5F);
-        cboLocTuyen.Location = new Point(488, 17);
-        cboLocTuyen.Size = new Size(185, 25);
+        cboLocTuyen.Location = new Point(495, 17);
+        cboLocTuyen.Size = new Size(178, 25);
         cboLocTuyen.SelectedIndexChanged += Filter_Changed;
 
         // btnTimKiem

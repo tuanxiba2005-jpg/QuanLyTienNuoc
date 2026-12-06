@@ -35,7 +35,7 @@ CREATE TABLE NguoiDung (
     SoDienThoai   VARCHAR(15)   NULL,
     Email         VARCHAR(100)  NULL,
     VaiTro        VARCHAR(20)   NOT NULL
-        CONSTRAINT CK_NguoiDung_VaiTro CHECK (VaiTro IN ('Admin', 'GhiChiSo', 'KeToan', 'ThuNgan')),
+        CONSTRAINT CK_NguoiDung_VaiTro CHECK (VaiTro IN ('Admin', 'GhiChiSo', 'NghiepVu', 'KinhDoanh', 'KeToan', 'ThuNgan')),
     TrangThai     BIT           NOT NULL DEFAULT 1,
     NgayTao       DATETIME      NOT NULL DEFAULT GETDATE()
 );
@@ -346,11 +346,13 @@ GO
 /* ---------------- PHẦN 3: DỮ LIỆU MẪU KIỂM THỬ (MK mặc định: 123456) ---------------- */
 
 INSERT INTO NguoiDung (TenDangNhap, MatKhauHash, HoTen, SoDienThoai, Email, VaiTro) VALUES
-('admin',    '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Văn Quản Trị', '0901000001', 'admin@capnuoc.vn',   'Admin'),
-('ghiso1',   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Minh Ghi Số',    '0901000002', 'ghiso1@capnuoc.vn',  'GhiChiSo'),
-('ghiso2',   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Lê Hoàng Tuyến Hai',  '0901000003', 'ghiso2@capnuoc.vn',  'GhiChiSo'),
-('ketoan1',  '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Phạm Thị Kế Toán',    '0901000004', 'ketoan1@capnuoc.vn', 'KeToan'),
-('thungan1', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Hoàng Lan Thu Ngân',  '0901000005', 'thungan1@capnuoc.vn','ThuNgan');
+('admin',      '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Văn Quản Trị', '0901000001', 'admin@capnuoc.vn',      'Admin'),
+('ghiso1',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Minh Ghi Số',    '0901000002', 'ghiso1@capnuoc.vn',     'GhiChiSo'),
+('ghiso2',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Lê Hoàng Khu Vực Hai','0901000003', 'ghiso2@capnuoc.vn',     'GhiChiSo'),
+('ketoan1',    '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Phạm Thị Kế Toán',    '0901000004', 'ketoan1@capnuoc.vn',    'KeToan'),
+('thungan1',   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Hoàng Lan Thu Ngân',  '0901000005', 'thungan1@capnuoc.vn',   'ThuNgan'),
+('nghiepvu1',  '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Lê Văn Nghiệp Vụ',    '0901000006', 'nghiepvu1@capnuoc.vn',  'NghiepVu'),
+('kinhdoanh1', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Đỗ Thị Kinh Doanh',   '0901000007', 'kinhdoanh1@capnuoc.vn', 'KinhDoanh');
 GO
 
 INSERT INTO TuyenDoc (MaTuyen, TenTuyen, KhuVuc, MaNVPhuTrach) VALUES

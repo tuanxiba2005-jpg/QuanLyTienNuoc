@@ -43,8 +43,8 @@ public partial class frmTuyenDoc : Form
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(TuyenDocDTO.MaTuyen),
-            HeaderText = "Mã tuyến",
-            FillWeight = 70,
+            HeaderText = "Mã khu vực",
+            FillWeight = 75,
             DefaultCellStyle = new DataGridViewCellStyle
             {
                 Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
@@ -54,13 +54,13 @@ public partial class frmTuyenDoc : Form
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(TuyenDocDTO.TenTuyen),
-            HeaderText = "Tên tuyến đọc",
-            FillWeight = 170
+            HeaderText = "Tên khu vực cấp nước",
+            FillWeight = 175
         });
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(TuyenDocDTO.KhuVuc),
-            HeaderText = "Khu vực địa bàn",
+            HeaderText = "Địa bàn hành chính",
             FillWeight = 155
         });
         dgvTuyenDoc.Columns.Add(new DataGridViewTextBoxColumn
@@ -82,9 +82,9 @@ public partial class frmTuyenDoc : Form
 
     private void frmTuyenDoc_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsAdmin)
+        if (!UserSession.IsKinhDoanh && !UserSession.IsAdmin)
         {
-            UiHelper.ShowError("Chỉ Quản trị viên (Admin) mới có quyền quản lý Tuyến đọc.");
+            UiHelper.ShowError("Chỉ Bộ phận Kinh doanh hoặc Quản trị viên mới có quyền Quản lý Khu vực cấp nước.");
             Enabled = false;
             return;
         }
@@ -263,7 +263,7 @@ public partial class frmTuyenDoc : Form
         TuyenDocDTO? td = UiGridHelper.GetSelectedItem<TuyenDocDTO>(dgvTuyenDoc);
         if (td == null)
         {
-            UiHelper.ShowWarning("Vui lòng chọn một tuyến đọc trên bảng để sửa.");
+            UiHelper.ShowWarning("Vui lòng chọn một khu vực trên bảng để sửa.");
             return;
         }
 
@@ -281,14 +281,14 @@ public partial class frmTuyenDoc : Form
 
         bool moi = !td.TrangThai;
         string tenThaoTac = moi ? "KÍCH HOẠT LẠI" : "NGỪNG HOẠT ĐỘNG";
-        if (!UiHelper.Confirm($"Bạn có chắc chắn muốn {tenThaoTac} tuyến đọc '{td.MaTuyen} - {td.TenTuyen}'?"))
+        if (!UiHelper.Confirm($"Bạn có chắc chắn muốn {tenThaoTac} khu vực '{td.MaTuyen} - {td.TenTuyen}'?"))
             return;
 
         try
         {
-            // UC-03: Chặn ngừng hoạt động nếu tuyến còn Khách hàng đang hoạt động (TrangThai = 1)
+            // UC-03: Chặn ngừng hoạt động nếu khu vực còn Khách hàng đang hoạt động (TrangThai = 1)
             _tuyenDocBll.DoiTrangThaiTuyenDoc(td.MaTuyen, moi);
-            UiHelper.ShowInfo($"Đã cập nhật trạng thái tuyến '{td.MaTuyen}'.");
+            UiHelper.ShowInfo($"Đã cập nhật trạng thái khu vực '{td.MaTuyen}'.");
             TaiDanhSach(resetPage: false, keepSelectedMaTuyen: td.MaTuyen);
         }
         catch (Exception ex)
@@ -299,7 +299,7 @@ public partial class frmTuyenDoc : Form
 
     private void btnXuatExcel_Click(object? sender, EventArgs e)
     {
-        UiGridHelper.ExportFilteredListToCsv(_fullFilteredList, dgvTuyenDoc, "DanhSachTuyenDoc");
+        UiGridHelper.ExportFilteredListToCsv(_fullFilteredList, dgvTuyenDoc, "DanhSachKhuVucCapNuoc");
     }
 
     private void frmTuyenDoc_KeyDown(object? sender, KeyEventArgs e)

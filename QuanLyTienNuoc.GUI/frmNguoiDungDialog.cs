@@ -28,8 +28,10 @@ public partial class frmNguoiDungDialog : Form
         cboVaiTro.DataSource = new List<RoleItem>
         {
             new(AppConstants.VaiTro.Admin, "Quản trị viên (Admin)"),
+            new(AppConstants.VaiTro.KinhDoanh, "Bộ phận Kinh doanh & CSKH"),
+            new(AppConstants.VaiTro.NghiepVu, "Bộ phận Nghiệp vụ (ĐH & Chỉ số)"),
             new(AppConstants.VaiTro.GhiChiSo, "Nhân viên ghi chỉ số"),
-            new(AppConstants.VaiTro.KeToan, "Kế toán công nợ & hóa đơn"),
+            new(AppConstants.VaiTro.KeToan, "Kế toán doanh thu & công nợ"),
             new(AppConstants.VaiTro.ThuNgan, "Thu ngân quầy thu")
         };
         cboVaiTro.ValueMember = nameof(RoleItem.Value);

@@ -257,7 +257,6 @@ partial class frmDashboard
 
         pnlChartCanvas.Dock = DockStyle.Fill;
         pnlChartCanvas.Paint += pnlChartCanvas_Paint;
-        pnlChartCanvas.Resize += (_, _) => pnlChartCanvas.Invalidate();
 
         // pnlRightCard
         pnlRightCard.BackColor = Color.White;

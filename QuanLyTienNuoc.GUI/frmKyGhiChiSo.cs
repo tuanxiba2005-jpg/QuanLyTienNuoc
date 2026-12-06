@@ -101,9 +101,9 @@ public partial class frmKyGhiChiSo : Form
 
     private void frmKyGhiChiSo_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsKeToan && !UserSession.IsAdmin)
+        if (!UserSession.IsNghiepVu && !UserSession.IsAdmin)
         {
-            UiHelper.ShowError("Bạn không có quyền quản lý Kỳ ghi chỉ số.");
+            UiHelper.ShowError("Chỉ Bộ phận Nghiệp vụ hoặc Quản trị viên mới có quyền quản lý Kỳ ghi chỉ số.");
             Enabled = false;
             return;
         }

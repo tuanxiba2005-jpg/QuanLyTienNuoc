@@ -106,7 +106,7 @@ public class ThanhToanDAL
         const string sql = @"
             SELECT tt.MaThanhToan, tt.MaHoaDon, tt.NgayThu, tt.SoTienThu, tt.HinhThucThu, tt.MaThuNgan, tt.GhiChu,
                    nd.HoTen AS TenThuNgan,
-                   hd.MaKy, hd.MaKH, hd.TongSanLuong,
+                   hd.MaKy, hd.MaKH, hd.TongSanLuong, hd.TienNuocChuaThue, hd.TienVAT, hd.TienPhiBVMT,
                    kh.HoTen AS TenKhachHang, kh.DiaChi
             FROM ThanhToan tt
             INNER JOIN NguoiDung nd ON tt.MaThuNgan = nd.MaND
@@ -125,7 +125,7 @@ public class ThanhToanDAL
             SELECT TOP ({Math.Clamp(top, 10, 500)})
                    tt.MaThanhToan, tt.MaHoaDon, tt.NgayThu, tt.SoTienThu, tt.HinhThucThu, tt.MaThuNgan, tt.GhiChu,
                    nd.HoTen AS TenThuNgan,
-                   hd.MaKy, hd.MaKH, hd.TongSanLuong,
+                   hd.MaKy, hd.MaKH, hd.TongSanLuong, hd.TienNuocChuaThue, hd.TienVAT, hd.TienPhiBVMT,
                    kh.HoTen AS TenKhachHang, kh.DiaChi
             FROM ThanhToan tt
             INNER JOIN NguoiDung nd ON tt.MaThuNgan = nd.MaND
@@ -158,6 +158,70 @@ public class ThanhToanDAL
         return list;
     }
 
+    /// <summary>
+    /// Nghiệp vụ Kế toán: Tra cứu &amp; đối soát toàn bộ Sổ quỹ / Phiếu thu của các Thu ngân
+    /// </summary>
+    public List<ThanhToanDTO> TraCuuSoQuyDoiSoat(
+        DateTime? tuNgay = null,
+        DateTime? denNgay = null,
+        int? maThuNgan = null,
+        string? hinhThucThu = null,
+        string? maKy = null,
+        string? tuKhoa = null)
+    {
+        const string sql = @"
+            SELECT tt.MaThanhToan, tt.MaHoaDon, tt.NgayThu, tt.SoTienThu, tt.HinhThucThu, tt.MaThuNgan, tt.GhiChu,
+                   nd.HoTen AS TenThuNgan,
+                   hd.MaKy, hd.MaKH, hd.TongSanLuong, hd.TienNuocChuaThue, hd.TienVAT, hd.TienPhiBVMT,
+                   kh.HoTen AS TenKhachHang, kh.DiaChi
+            FROM ThanhToan tt
+            INNER JOIN NguoiDung nd ON tt.MaThuNgan = nd.MaND
+            INNER JOIN HoaDon hd ON tt.MaHoaDon = hd.MaHoaDon
+            INNER JOIN KhachHang kh ON hd.MaKH = kh.MaKH
+            WHERE (@TuNgay IS NULL OR CAST(tt.NgayThu AS DATE) >= @TuNgay)
+              AND (@DenNgay IS NULL OR CAST(tt.NgayThu AS DATE) <= @DenNgay)
+              AND (@MaThuNgan IS NULL OR tt.MaThuNgan = @MaThuNgan)
+              AND (@HinhThucThu IS NULL OR tt.HinhThucThu = @HinhThucThu)
+              AND (@MaKy IS NULL OR hd.MaKy = @MaKy)
+              AND (@TuKhoa IS NULL
+                   OR tt.MaHoaDon LIKE @TuKhoaPattern
+                   OR hd.MaKH LIKE @TuKhoaPattern
+                   OR kh.HoTen LIKE @TuKhoaPattern
+                   OR CAST(tt.MaThanhToan AS VARCHAR(20)) = @TuKhoa)
+            ORDER BY tt.NgayThu DESC, tt.MaThanhToan DESC;";
+
+        var p = new SqlParameter[]
+        {
+            new("@TuNgay", SqlDbType.Date) { Value = tuNgay.HasValue ? tuNgay.Value.Date : DBNull.Value },
+            new("@DenNgay", SqlDbType.Date) { Value = denNgay.HasValue ? denNgay.Value.Date : DBNull.Value },
+            new("@MaThuNgan", SqlDbType.Int) { Value = maThuNgan.HasValue && maThuNgan.Value > 0 ? maThuNgan.Value : DBNull.Value },
+            new("@HinhThucThu", SqlDbType.VarChar, 20)
+            {
+                Value = string.IsNullOrWhiteSpace(hinhThucThu) ? DBNull.Value : hinhThucThu.Trim()
+            },
+            new("@MaKy", SqlDbType.VarChar, 10)
+            {
+                Value = string.IsNullOrWhiteSpace(maKy) ? DBNull.Value : maKy.Trim()
+            },
+            new("@TuKhoa", SqlDbType.NVarChar, 100)
+            {
+                Value = string.IsNullOrWhiteSpace(tuKhoa) ? DBNull.Value : tuKhoa.Trim()
+            },
+            new("@TuKhoaPattern", SqlDbType.NVarChar, 110)
+            {
+                Value = string.IsNullOrWhiteSpace(tuKhoa) ? DBNull.Value : $"%{tuKhoa.Trim()}%"
+            }
+        };
+
+        DataTable dt = DatabaseHelper.ExecuteQuery(sql, p);
+        var list = new List<ThanhToanDTO>(dt.Rows.Count);
+        foreach (DataRow row in dt.Rows)
+        {
+            list.Add(MapPhieuThu(row));
+        }
+        return list;
+    }
+
     private static ThanhToanDTO MapPhieuThu(DataRow row) => new()
     {
         MaThanhToan = Convert.ToInt32(row["MaThanhToan"]),
@@ -171,6 +235,12 @@ public class ThanhToanDAL
         MaKy = row["MaKy"].ToString(),
         MaKH = row["MaKH"].ToString(),
         TongSanLuong = Convert.ToInt32(row["TongSanLuong"]),
+        TienNuocChuaThue = row.Table.Columns.Contains("TienNuocChuaThue") && row["TienNuocChuaThue"] != DBNull.Value
+            ? Convert.ToDecimal(row["TienNuocChuaThue"]) : 0m,
+        TienVAT = row.Table.Columns.Contains("TienVAT") && row["TienVAT"] != DBNull.Value
+            ? Convert.ToDecimal(row["TienVAT"]) : 0m,
+        TienPhiBVMT = row.Table.Columns.Contains("TienPhiBVMT") && row["TienPhiBVMT"] != DBNull.Value
+            ? Convert.ToDecimal(row["TienPhiBVMT"]) : 0m,
         TenKhachHang = row["TenKhachHang"].ToString(),
         DiaChi = row["DiaChi"].ToString()
     };

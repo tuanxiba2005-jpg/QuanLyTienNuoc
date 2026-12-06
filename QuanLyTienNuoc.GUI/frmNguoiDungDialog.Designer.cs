@@ -142,10 +142,14 @@ partial class frmNguoiDungDialog
         tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpForm.Dock = DockStyle.Top;
         tlpForm.RowCount = 8;
-        for (int i = 0; i < 8; i++)
-        {
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        }
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         // 1. Tên đăng nhập
         pnlFieldUser.AutoSize = true;
@@ -328,10 +332,10 @@ partial class frmNguoiDungDialog
         tlpResetInner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpResetInner.Dock = DockStyle.Top;
         tlpResetInner.RowCount = 4;
-        for (int i = 0; i < 4; i++)
-        {
-            tlpResetInner.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        }
+        tlpResetInner.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpResetInner.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpResetInner.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpResetInner.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         rdoResetMacDinh.AutoSize = true;
         rdoResetMacDinh.Checked = true;

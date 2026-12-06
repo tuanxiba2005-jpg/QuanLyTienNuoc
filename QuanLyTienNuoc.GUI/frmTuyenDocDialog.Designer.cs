@@ -64,14 +64,14 @@ partial class frmTuyenDocDialog
         lblDialogTitle.Dock = DockStyle.Top;
         lblDialogTitle.Font = new Font("Segoe UI Semibold", 12.5F, FontStyle.Bold);
         lblDialogTitle.ForeColor = Color.White;
-        lblDialogTitle.Text = "THÊM TUYẾN ĐỌC MỚI";
+        lblDialogTitle.Text = "THÊM KHU VỰC CẤP NƯỚC MỚI";
 
         lblDialogSub.AutoSize = true;
         lblDialogSub.Dock = DockStyle.Top;
         lblDialogSub.Font = new Font("Segoe UI", 9F);
         lblDialogSub.ForeColor = Color.FromArgb(186, 230, 253);
         lblDialogSub.Padding = new Padding(0, 4, 0, 0);
-        lblDialogSub.Text = "Khai báo mã tuyến, khu vực địa bàn và phân công nhân viên ghi chỉ số";
+        lblDialogSub.Text = "Khai báo mã khu vực, địa bàn hành chính và phân công nhân viên ghi chỉ số";
 
         // pnlFooter
         pnlFooter.AutoSize = true;
@@ -100,7 +100,7 @@ partial class frmTuyenDocDialog
         btnLuu.Margin = new Padding(0, 0, 10, 0);
         btnLuu.MinimumSize = new Size(150, 38);
         btnLuu.Padding = new Padding(16, 0, 16, 0);
-        btnLuu.Text = "💾 Lưu tuyến đọc";
+        btnLuu.Text = "💾 Lưu khu vực";
         btnLuu.Click += btnLuu_Click;
 
         flpFooterButtons.Controls.Add(btnHuy);
@@ -120,12 +120,13 @@ partial class frmTuyenDocDialog
         tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpForm.Dock = DockStyle.Top;
         tlpForm.RowCount = 5;
-        for (int i = 0; i < 5; i++)
-        {
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        }
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlpForm.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        // 1. Mã tuyến đọc
+        // 1. Mã khu vực
         pnlFieldMaTuyen.AutoSize = true;
         pnlFieldMaTuyen.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         pnlFieldMaTuyen.Dock = DockStyle.Fill;
@@ -136,17 +137,17 @@ partial class frmTuyenDocDialog
         lblMaTuyen.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
         lblMaTuyen.ForeColor = Color.FromArgb(30, 41, 59);
         lblMaTuyen.Padding = new Padding(0, 0, 0, 4);
-        lblMaTuyen.Text = "Mã tuyến đọc (*)";
+        lblMaTuyen.Text = "Mã khu vực (*)";
 
         txtMaTuyen.CharacterCasing = CharacterCasing.Upper;
         txtMaTuyen.Dock = DockStyle.Top;
         txtMaTuyen.Font = new Font("Segoe UI", 10F);
-        txtMaTuyen.PlaceholderText = "VD: TD01, TD02, KV_BAC...";
+        txtMaTuyen.PlaceholderText = "VD: KV01, KV02, T01...";
 
         pnlFieldMaTuyen.Controls.Add(txtMaTuyen);
         pnlFieldMaTuyen.Controls.Add(lblMaTuyen);
 
-        // 2. Tên tuyến đọc
+        // 2. Tên khu vực
         pnlFieldTenTuyen.AutoSize = true;
         pnlFieldTenTuyen.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         pnlFieldTenTuyen.Dock = DockStyle.Fill;
@@ -157,16 +158,16 @@ partial class frmTuyenDocDialog
         lblTenTuyen.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
         lblTenTuyen.ForeColor = Color.FromArgb(30, 41, 59);
         lblTenTuyen.Padding = new Padding(0, 0, 0, 4);
-        lblTenTuyen.Text = "Tên tuyến đọc (*)";
+        lblTenTuyen.Text = "Tên khu vực cấp nước (*)";
 
         txtTenTuyen.Dock = DockStyle.Top;
         txtTenTuyen.Font = new Font("Segoe UI", 10F);
-        txtTenTuyen.PlaceholderText = "VD: Tuyến Phường 1 - Khu phố A";
+        txtTenTuyen.PlaceholderText = "VD: Khu vực 01 - Phường Hoàn Kiếm";
 
         pnlFieldTenTuyen.Controls.Add(txtTenTuyen);
         pnlFieldTenTuyen.Controls.Add(lblTenTuyen);
 
-        // 3. Khu vực địa bàn
+        // 3. Địa bàn hành chính
         pnlFieldKhuVuc.AutoSize = true;
         pnlFieldKhuVuc.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         pnlFieldKhuVuc.Dock = DockStyle.Fill;
@@ -177,7 +178,7 @@ partial class frmTuyenDocDialog
         lblKhuVuc.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
         lblKhuVuc.ForeColor = Color.FromArgb(30, 41, 59);
         lblKhuVuc.Padding = new Padding(0, 0, 0, 4);
-        lblKhuVuc.Text = "Khu vực địa bàn";
+        lblKhuVuc.Text = "Địa bàn hành chính";
 
         txtKhuVuc.Dock = DockStyle.Top;
         txtKhuVuc.Font = new Font("Segoe UI", 10F);
@@ -217,7 +218,7 @@ partial class frmTuyenDocDialog
         lblTrangThaiCaption.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
         lblTrangThaiCaption.ForeColor = Color.FromArgb(30, 41, 59);
         lblTrangThaiCaption.Padding = new Padding(0, 0, 0, 2);
-        lblTrangThaiCaption.Text = "Trạng thái tuyến đọc";
+        lblTrangThaiCaption.Text = "Trạng thái khu vực";
 
         chkTrangThai.AutoSize = true;
         chkTrangThai.Checked = true;

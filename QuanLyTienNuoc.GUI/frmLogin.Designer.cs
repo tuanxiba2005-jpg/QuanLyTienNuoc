@@ -67,16 +67,16 @@ partial class frmLogin
         lblAppDesc.ForeColor = Color.FromArgb(186, 230, 253);
         lblAppDesc.Location = new Point(28, 185);
         lblAppDesc.Size = new Size(274, 80);
-        lblAppDesc.Text = "Hệ thống quản lý tuyến đọc, ghi chỉ số đồng hồ, tính tiền nước lũy tiến bậc thang, phát hành hóa đơn và gạch nợ tập trung.";
+        lblAppDesc.Text = "Hệ thống quản lý khu vực cấp nước, ghi chỉ số đồng hồ, tính tiền lũy tiến bậc thang, phát hành hóa đơn và đối soát công nợ tập trung.";
 
         // lblDemoHint
         lblDemoHint.BackColor = Color.FromArgb(30, 41, 59);
-        lblDemoHint.Font = new Font("Segoe UI", 8.75F);
+        lblDemoHint.Font = new Font("Segoe UI", 8.5F);
         lblDemoHint.ForeColor = Color.FromArgb(226, 232, 240);
-        lblDemoHint.Location = new Point(28, 282);
-        lblDemoHint.Padding = new Padding(10);
-        lblDemoHint.Size = new Size(274, 96);
-        lblDemoHint.Text = "Tài khoản mẫu kiểm thử (MK: 123456):\r\n• Admin: admin\r\n• Ghi số: ghiso1 | Kế toán: ketoan1\r\n• Thu ngân: thungan1";
+        lblDemoHint.Location = new Point(28, 276);
+        lblDemoHint.Padding = new Padding(10, 8, 10, 8);
+        lblDemoHint.Size = new Size(274, 112);
+        lblDemoHint.Text = "Tài khoản mẫu (MK: 123456):\r\n• Admin: admin | Kinh doanh: kinhdoanh1\r\n• Nghiệp vụ: nghiepvu1 | Ghi số: ghiso1\r\n• Kế toán: ketoan1 | Thu ngân: thungan1";
 
         // lblServerInfo
         lblServerInfo.AutoEllipsis = true;

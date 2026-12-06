@@ -43,7 +43,8 @@ public partial class frmMain : Form
     }
 
     /// <summary>
-    /// Dựng menu Sidebar động hoàn chỉnh cho 4 vai trò: Admin, GhiChiSo, KeToan, ThuNgan
+    /// Dựng menu Sidebar động hoàn chỉnh cho 6 vai trò chuẩn Công ty Cấp nước sạch:
+    /// Admin, KinhDoanh, NghiepVu, GhiChiSo, KeToan, ThuNgan
     /// </summary>
     private void KhoiTaoMenuPhanQuyen(string vaiTro)
     {
@@ -60,14 +61,16 @@ public partial class frmMain : Form
                 ThemNhanNhom("QUẢN TRỊ HỆ THỐNG");
                 ThemNutMenu("NguoiDung", "👥  Quản lý Người dùng", (btn) =>
                     MoFormCon(new frmNguoiDung(), btn, "QUẢN LÝ NGƯỜI DÙNG & PHÂN QUYỀN"));
-                ThemNutMenu("TuyenDoc", "🗺️  Quản lý Tuyến đọc", (btn) =>
-                    MoFormCon(new frmTuyenDoc(), btn, "QUẢN LÝ TUYẾN ĐỌC & PHÂN CÔNG NHÂN VIÊN"));
+                ThemNutMenu("KhuVuc", "🗺️  Quản lý Khu vực", (btn) =>
+                    MoFormCon(new frmTuyenDoc(), btn, "QUẢN LÝ KHU VỰC CẤP NƯỚC & PHÂN CÔNG GHI SỐ"));
                 ThemNutMenu("BangGia", "💧  Quản lý Bảng giá nước", (btn) =>
                     MoFormCon(new frmBangGia(), btn, "QUẢN LÝ BẢNG GIÁ NƯỚC & BẬC THANG"));
 
-                ThemNhanNhom("BÁO CÁO & KIỂM TOÁN");
+                ThemNhanNhom("GIÁM SÁT & KIỂM TOÁN");
                 ThemNutMenu("BaoCao", "📊  Báo cáo & Thống kê", (btn) =>
                     MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO THỐNG KÊ DOANH THU & CÔNG NỢ"));
+                ThemNutMenu("DoiSoat", "🏦  Đối soát Sổ quỹ", (btn) =>
+                    MoFormCon(new frmDoiSoatThuNgan(), btn, "ĐỐI SOÁT PHIẾU THU & SỔ QUỸ THU NGÂN"));
                 ThemNutMenu("CongNoQuaHan", "⏰  Danh sách Nợ quá hạn", (btn) =>
                     MoFormCon(new frmCongNoQuaHan(), btn, "DANH SÁCH NỢ QUÁ HẠN & NHẮC NỢ"));
                 ThemNutMenu("NhatKy", "🛡️  Nhật ký hệ thống", (btn) =>
@@ -76,32 +79,58 @@ public partial class frmMain : Form
                     MoFormCon(new frmKiemThuTinhTien(), btn, "KIỂM THỬ THUẬT TOÁN TINHTIENNUOCBLL"));
                 break;
 
-            case AppConstants.VaiTro.GhiChiSo:
-                ThemNhanNhom("NGHIỆP VỤ GHI CHỈ SỐ");
-                ThemNutMenu("InSoGhi", "📋  Tuyến đọc & In sổ ghi", (btn) =>
-                    MoFormCon(new frmGhiChiSo(moSanInSo: true), btn, "DANH SÁCH TUYẾN PHÂN CÔNG & IN SỔ GHI GIẤY"));
-                ThemNutMenu("NhapChiSo", "⌨️  Nhập chỉ số nước", (btn) =>
-                    MoFormCon(new frmGhiChiSo(moSanInSo: false), btn, "NHẬP NHANH CHỈ SỐ NƯỚC HÀNG THÁNG"));
+            case AppConstants.VaiTro.KinhDoanh:
+                ThemNhanNhom("KINH DOANH & ĐỊA BÀN");
+                ThemNutMenu("KhuVuc", "🗺️  Quản lý Khu vực", (btn) =>
+                    MoFormCon(new frmTuyenDoc(), btn, "QUẢN LÝ KHU VỰC CẤP NƯỚC & PHÂN CÔNG GHI SỐ"));
+                ThemNutMenu("KhachHang", "🏘️  Quản lý Khách hàng", (btn) =>
+                    MoFormCon(new frmKhachHang(), btn, "QUẢN LÝ HỒ SƠ KHÁCH HÀNG & HỢP ĐỒNG CẤP NƯỚC"));
+
+                ThemNhanNhom("DỊCH VỤ KHÁCH HÀNG");
+                ThemNutMenu("CongNoQuaHan", "⏰  Khách hàng Nợ quá hạn", (btn) =>
+                    MoFormCon(new frmCongNoQuaHan(), btn, "THEO DÕI NỢ QUÁ HẠN & NHẮC NỢ / NGỪNG CẤP NƯỚC"));
+                ThemNutMenu("BangGia", "💧  Tra cứu Bảng giá nước", (btn) =>
+                    MoFormCon(new frmBangGia(), btn, "TRA CỨU BIỂU GIÁ NƯỚC & THUẾ PHÍ HIỆN HÀNH"));
+                ThemNutMenu("BaoCao", "📊  Thống kê Sản lượng", (btn) =>
+                    MoFormCon(new frmBaoCaoThongKe(), btn, "THỐNG KÊ SẢN LƯỢNG & DOANH THU THEO NHÓM ĐỐI TƯỢNG"));
                 break;
 
-            case AppConstants.VaiTro.KeToan:
-                ThemNhanNhom("DANH MỤC KHÁCH HÀNG & ĐỒNG HỒ");
-                ThemNutMenu("KhachHang", "🏘️  Quản lý Khách hàng", (btn) =>
-                    MoFormCon(new frmKhachHang(), btn, "QUẢN LÝ KHÁCH HÀNG DÙNG NƯỚC"));
+            case AppConstants.VaiTro.NghiepVu:
+                ThemNhanNhom("QUẢN LÝ ĐỒNG HỒ NƯỚC");
                 ThemNutMenu("DongHo", "⏱️  Quản lý Đồng hồ nước", (btn) =>
                     MoFormCon(new frmDongHoNuoc(), btn, "QUẢN LÝ ĐỒNG HỒ NƯỚC THEO KHÁCH HÀNG"));
                 _btnMenuThayDongHo = ThemNutMenu("ThayDongHo", "🔄  Thay đồng hồ giữa kỳ", (btn) =>
                     MoFormCon(new frmThayDongHo(), btn, "LẬP BIÊN BẢN THAY ĐỒNG HỒ GIỮA KỲ"));
 
-                ThemNhanNhom("KỲ GHI SỐ & HÓA ĐƠN");
+                ThemNhanNhom("KỲ GHI SỐ & KIỂM DUYỆT");
                 ThemNutMenu("KyGhi", "📅  Kỳ ghi chỉ số", (btn) =>
                     MoFormCon(new frmKyGhiChiSo(), btn, "MỞ / CHỐT KỲ GHI CHỈ SỐ HÀNG THÁNG"));
                 ThemNutMenu("DuyetChiSo", "⚠️  Duyệt chỉ số bất thường", (btn) =>
                     MoFormCon(new frmDuyetChiSo(), btn, "KIỂM DUYỆT CHỈ SỐ NƯỚC & CẢNH BÁO BẤT THƯỜNG"));
+                break;
+
+            case AppConstants.VaiTro.GhiChiSo:
+                ThemNhanNhom("NGHIỆP VỤ GHI CHỈ SỐ");
+                ThemNutMenu("InSoGhi", "📋  Khu vực & In sổ ghi", (btn) =>
+                    MoFormCon(new frmGhiChiSo(moSanInSo: true), btn, "DANH SÁCH KHU VỰC PHÂN CÔNG & IN SỔ GHI GIẤY"));
+                ThemNutMenu("NhapChiSo", "⌨️  Nhập chỉ số nước", (btn) =>
+                    MoFormCon(new frmGhiChiSo(moSanInSo: false), btn, "NHẬP NHANH CHỈ SỐ NƯỚC HÀNG THÁNG"));
+                break;
+
+            case AppConstants.VaiTro.KeToan:
+                ThemNhanNhom("KẾ TOÁN HÓA ĐƠN & SỔ QUỸ");
                 ThemNutMenu("HoaDon", "🧾  Phát hành & Hủy hóa đơn", (btn) =>
                     MoFormCon(new frmTinhTienHoaDon(), btn, "TÍNH TIỀN - PHÁT HÀNH & QUẢN LÝ HÓA ĐƠN"));
-                ThemNutMenu("BaoCao", "📊  Thống kê Doanh thu", (btn) =>
-                    MoFormCon(new frmBaoCaoThongKe(), btn, "THỐNG KÊ DOANH THU & CÔNG NỢ THEO KỲ"));
+                ThemNutMenu("DoiSoat", "🏦  Đối soát Sổ quỹ Thu ngân", (btn) =>
+                    MoFormCon(new frmDoiSoatThuNgan(), btn, "ĐỐI SOÁT PHIẾU THU & CHỐT SỔ QUỸ THU NGÂN"));
+
+                ThemNhanNhom("BÁO CÁO THUẾ & CÔNG NỢ");
+                ThemNutMenu("BaoCao", "📊  Báo cáo Doanh thu & Thuế", (btn) =>
+                    MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO DOANH THU, THUẾ VAT (5%) & PHÍ BVMT (10%)"));
+                ThemNutMenu("CongNoQuaHan", "⏰  Theo dõi Công nợ quá hạn", (btn) =>
+                    MoFormCon(new frmCongNoQuaHan(), btn, "THEO DÕI CÔNG NỢ TỒN ĐỌNG & QUÁ HẠN"));
+                ThemNutMenu("BangGia", "💧  Xem Biểu giá & Thuế phí", (btn) =>
+                    MoFormCon(new frmBangGia(), btn, "TRA CỨU BIỂU GIÁ NƯỚC, THUẾ VAT & PHÍ BVMT"));
                 break;
 
             case AppConstants.VaiTro.ThuNgan:

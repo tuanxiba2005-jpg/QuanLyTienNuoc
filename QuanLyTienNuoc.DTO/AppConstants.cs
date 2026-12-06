@@ -9,6 +9,8 @@ public static class AppConstants
     {
         public const string Admin = "Admin";
         public const string GhiChiSo = "GhiChiSo";
+        public const string NghiepVu = "NghiepVu";
+        public const string KinhDoanh = "KinhDoanh";
         public const string KeToan = "KeToan";
         public const string ThuNgan = "ThuNgan";
 
@@ -16,7 +18,9 @@ public static class AppConstants
         {
             Admin => "Quản trị viên (Admin)",
             GhiChiSo => "Nhân viên ghi chỉ số",
-            KeToan => "Kế toán công nợ & hóa đơn",
+            NghiepVu => "Bộ phận Nghiệp vụ (ĐH & Chỉ số)",
+            KinhDoanh => "Bộ phận Kinh doanh & CSKH",
+            KeToan => "Kế toán doanh thu & công nợ",
             ThuNgan => "Thu ngân quầy thu",
             _ => vaiTro ?? string.Empty
         };

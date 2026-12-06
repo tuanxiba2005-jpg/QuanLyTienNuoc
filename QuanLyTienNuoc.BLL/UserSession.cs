@@ -19,6 +19,12 @@ public static class UserSession
     public static bool IsGhiChiSo =>
         CurrentUser?.VaiTro.Equals(AppConstants.VaiTro.GhiChiSo, StringComparison.OrdinalIgnoreCase) == true;
 
+    public static bool IsNghiepVu =>
+        CurrentUser?.VaiTro.Equals(AppConstants.VaiTro.NghiepVu, StringComparison.OrdinalIgnoreCase) == true;
+
+    public static bool IsKinhDoanh =>
+        CurrentUser?.VaiTro.Equals(AppConstants.VaiTro.KinhDoanh, StringComparison.OrdinalIgnoreCase) == true;
+
     public static bool IsKeToan =>
         CurrentUser?.VaiTro.Equals(AppConstants.VaiTro.KeToan, StringComparison.OrdinalIgnoreCase) == true;
 

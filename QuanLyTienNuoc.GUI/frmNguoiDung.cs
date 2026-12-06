@@ -113,8 +113,10 @@ public partial class frmNguoiDung : Form
         {
             new("", "-- Tất cả vai trò --"),
             new(AppConstants.VaiTro.Admin, "Quản trị viên (Admin)"),
+            new(AppConstants.VaiTro.KinhDoanh, "Bộ phận Kinh doanh & CSKH"),
+            new(AppConstants.VaiTro.NghiepVu, "Bộ phận Nghiệp vụ (ĐH & Chỉ số)"),
             new(AppConstants.VaiTro.GhiChiSo, "Nhân viên ghi chỉ số"),
-            new(AppConstants.VaiTro.KeToan, "Kế toán công nợ & hóa đơn"),
+            new(AppConstants.VaiTro.KeToan, "Kế toán doanh thu & công nợ"),
             new(AppConstants.VaiTro.ThuNgan, "Thu ngân quầy thu")
         };
         cboLocVaiTro.DataSource = filterRoles;
@@ -393,5 +395,10 @@ public partial class frmNguoiDung : Form
             e.SuppressKeyPress = true;
             btnXuatExcel_Click(sender, EventArgs.Empty);
         }
+    }
+
+    private void pnlToolbar_Paint(object sender, PaintEventArgs e)
+    {
+
     }
 }

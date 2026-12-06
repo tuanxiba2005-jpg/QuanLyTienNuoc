@@ -179,9 +179,9 @@ public partial class frmDuyetChiSo : Form
 
     private void frmDuyetChiSo_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsKeToan && !UserSession.IsAdmin)
+        if (!UserSession.IsNghiepVu && !UserSession.IsAdmin)
         {
-            UiHelper.ShowError("Chỉ Kế toán hoặc Admin mới có quyền kiểm duyệt chỉ số nước.");
+            UiHelper.ShowError("Chỉ Bộ phận Nghiệp vụ hoặc Quản trị viên mới có quyền kiểm duyệt chỉ số nước.");
             Enabled = false;
             return;
         }
@@ -202,7 +202,7 @@ public partial class frmDuyetChiSo : Form
             cboKy.ValueMember = nameof(SelectItem.Value);
             cboKy.DisplayMember = nameof(SelectItem.Text);
 
-            var dsTuyen = new List<SelectItem> { new("", "-- Tất cả tuyến --") };
+            var dsTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
             dsTuyen.AddRange(_tuyenBll.LayDanhSach().Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
             cboTuyen.DataSource = dsTuyen;
             cboTuyen.ValueMember = nameof(SelectItem.Value);

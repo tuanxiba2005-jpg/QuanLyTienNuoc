@@ -29,9 +29,9 @@ public partial class frmTuyenDocDialog : Form
 
         if (_editingTuyen == null)
         {
-            Text = "Thêm mới Tuyến đọc";
-            lblDialogTitle.Text = "THÊM TUYẾN ĐỌC MỚI";
-            lblDialogSub.Text = "Khai báo mã tuyến, khu vực địa bàn và phân công nhân viên ghi chỉ số";
+            Text = "Thêm mới Khu vực cấp nước";
+            lblDialogTitle.Text = "THÊM KHU VỰC CẤP NƯỚC MỚI";
+            lblDialogSub.Text = "Khai báo mã khu vực, địa bàn hành chính và phân công nhân viên ghi chỉ số";
 
             cboNVPhuTrach.SelectedIndex = 0;
             chkTrangThai.Checked = true;
@@ -41,8 +41,8 @@ public partial class frmTuyenDocDialog : Form
         }
         else
         {
-            Text = $"Cập nhật Tuyến đọc {_editingTuyen.MaTuyen}";
-            lblDialogTitle.Text = $"CẬP NHẬT TUYẾN ĐỌC — {_editingTuyen.MaTuyen}";
+            Text = $"Cập nhật Khu vực {_editingTuyen.MaTuyen}";
+            lblDialogTitle.Text = $"CẬP NHẬT KHU VỰC — {_editingTuyen.MaTuyen}";
             lblDialogSub.Text = "Chỉnh sửa thông tin địa bàn hoặc đổi nhân viên phụ trách ghi chỉ số";
 
             txtMaTuyen.Text = _editingTuyen.MaTuyen;
@@ -99,13 +99,13 @@ public partial class frmTuyenDocDialog : Form
             if (_editingTuyen == null)
             {
                 _tuyenDocBll.ThemTuyenDoc(dto);
-                UiHelper.ShowInfo($"Đã thêm mới tuyến đọc '{dto.MaTuyen} - {dto.TenTuyen}' thành công!");
+                UiHelper.ShowInfo($"Đã thêm mới khu vực '{dto.MaTuyen} - {dto.TenTuyen}' thành công!");
             }
             else
             {
                 // UC-03 được kiểm tra chặt trong TuyenDocBLL.CapNhatTuyenDoc khi chuyển sang Ngừng hoạt động
                 _tuyenDocBll.CapNhatTuyenDoc(dto);
-                UiHelper.ShowInfo($"Đã cập nhật tuyến đọc '{dto.MaTuyen}' thành công!");
+                UiHelper.ShowInfo($"Đã cập nhật khu vực '{dto.MaTuyen}' thành công!");
             }
 
             DialogResult = DialogResult.OK;

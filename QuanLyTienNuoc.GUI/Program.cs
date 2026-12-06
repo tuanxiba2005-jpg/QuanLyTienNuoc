@@ -18,7 +18,7 @@ internal static class Program
             var sb = new StringBuilder();
             sb.AppendLine(KiemThuTinhTienNuocBLL.XuatBaoCaoVanBan(out bool bllPassed));
 
-            sb.AppendLine("=== KIỂM TRA KHỞI TẠO DESIGNER (INITIALIZECOMPONENT) TOÀN BỘ 28 FORM & DIALOG ===");
+            sb.AppendLine("=== KIỂM TRA KHỞI TẠO DESIGNER (INITIALIZECOMPONENT) TOÀN BỘ 30 FORM & DIALOG ===");
             bool designerPassed = true;
             Func<Form>[] formFactories =
             [
@@ -36,6 +36,7 @@ internal static class Program
                 () => new frmBangGiaDialog(),
                 () => new frmKhachHang(),
                 () => new frmKhachHangDialog(),
+                () => new frmLichSuKhachHangDialog(),
                 () => new frmDongHoNuoc(),
                 () => new frmDongHoNuocDialog(),
                 () => new frmThayDongHo(),
@@ -47,6 +48,7 @@ internal static class Program
                 () => new frmTinhTienHoaDon(),
                 () => new frmChiTietHoaDon("HD2026110001"),
                 () => new frmThuTien(),
+                () => new frmDoiSoatThuNgan(),
                 () => new frmCongNoQuaHan(),
                 () => new frmBaoCaoThongKe(),
                 () => new frmKiemThuTinhTien()
@@ -58,6 +60,12 @@ internal static class Program
                 try
                 {
                     using Form frm = factory();
+                    frm.PerformLayout();
+                    Control[] actionRows = frm.Controls.Find("flpActionsRight", true);
+                    if (actionRows.Length > 0 && actionRows[0].Height < 30)
+                    {
+                        throw new InvalidOperationException($"{frm.GetType().Name}.flpActionsRight bị thu hẹp chiều cao ({actionRows[0].Height}px)!");
+                    }
                     sb.AppendLine($"  [OK] {frm.GetType().Name} — InitializeComponent() thành công.");
                     okCount++;
                 }

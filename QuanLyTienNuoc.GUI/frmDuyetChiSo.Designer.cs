@@ -87,14 +87,14 @@ partial class frmDuyetChiSo
         // lblTuyen
         lblTuyen.AutoSize = true;
         lblTuyen.Font = new Font("Segoe UI", 9.5F);
-        lblTuyen.Location = new Point(156, 22);
-        lblTuyen.Text = "Tuyến:";
+        lblTuyen.Location = new Point(154, 22);
+        lblTuyen.Text = "Khu vực:";
 
         // cboTuyen
         cboTuyen.DropDownStyle = ComboBoxStyle.DropDownList;
         cboTuyen.Font = new Font("Segoe UI", 9.5F);
-        cboTuyen.Location = new Point(204, 18);
-        cboTuyen.Size = new Size(155, 25);
+        cboTuyen.Location = new Point(214, 18);
+        cboTuyen.Size = new Size(148, 25);
         cboTuyen.SelectedIndexChanged += Filter_Changed;
 
         // lblTrangThai
@@ -212,7 +212,7 @@ partial class frmDuyetChiSo
         // nudChiSoMoi
         nudChiSoMoi.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         nudChiSoMoi.Location = new Point(16, 336);
-        nudChiSoMoi.Maximum = new decimal([999999, 0, 0, 0]);
+        nudChiSoMoi.Maximum = 999999;
         nudChiSoMoi.Size = new Size(105, 25);
         nudChiSoMoi.ValueChanged += ThongSoHieuChinh_Changed;
 
@@ -225,7 +225,7 @@ partial class frmDuyetChiSo
         // nudSanLuong
         nudSanLuong.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         nudSanLuong.Location = new Point(130, 336);
-        nudSanLuong.Maximum = new decimal([999999, 0, 0, 0]);
+        nudSanLuong.Maximum = 999999;
         nudSanLuong.Size = new Size(98, 25);
 
         // lblTinhTrangHC

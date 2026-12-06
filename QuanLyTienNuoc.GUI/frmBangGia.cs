@@ -147,11 +147,21 @@ public partial class frmBangGia : Form
 
     private void frmBangGia_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsAdmin)
+        if (!UserSession.IsAdmin && !UserSession.IsKeToan && !UserSession.IsKinhDoanh)
         {
-            UiHelper.ShowError("Chỉ Quản trị viên (Admin) mới có quyền quản lý Bảng giá nước.");
+            UiHelper.ShowError("Bạn không có quyền truy cập trang Bảng giá nước.");
             Enabled = false;
             return;
+        }
+
+        // KeToan & KinhDoanh được mở ở chế độ Chỉ xem (Read-Only) phục vụ đối chiếu thuế phí & tư vấn khách hàng
+        if (!UserSession.IsAdmin)
+        {
+            btnTaoMoiModal.Visible = false;
+            btnKichHoat.Visible = false;
+            btnXoaBangGia.Visible = false;
+            btnLuuDonGia.Visible = false;
+            lblToolbarHint.Text = "👁️ Chế độ Tra cứu Biểu giá & Thuế phí hiện hành (Chỉ Quản trị viên mới có quyền ban hành/sửa bảng giá)";
         }
 
         TaiDanhSachBangGia();
@@ -206,22 +216,33 @@ public partial class frmBangGia : Form
         var dsBac = new BindingList<ChiTietBacGiaDTO>(_bangGiaBll.LayChiTietTheoBangGia(bg.MaBangGia));
         dgvChiTietBac.DataSource = dsBac;
 
+        bool chiXemTheoQuyen = !UserSession.IsAdmin;
+        bool khoaSua = daLapHoaDon || chiXemTheoQuyen;
+
         var colDonGia = dgvChiTietBac.Columns["colDonGia"]!;
-        colDonGia.ReadOnly = daLapHoaDon;
-        colDonGia.HeaderText = daLapHoaDon
-            ? "Đơn giá (VNĐ/m³) [Đã khóa]"
+        colDonGia.ReadOnly = khoaSua;
+        colDonGia.HeaderText = khoaSua
+            ? "Đơn giá (VNĐ/m³) [Chỉ xem]"
             : "Đơn giá (VNĐ/m³) [Cho phép sửa]";
 
-        btnLuuDonGia.Visible = !daLapHoaDon;
-        btnLuuDonGia.Enabled = !daLapHoaDon;
-        btnXoaBangGia.Enabled = !daLapHoaDon && !bg.DangApDung;
-        btnKichHoat.Enabled = !bg.DangApDung;
+        btnLuuDonGia.Visible = !khoaSua;
+        btnLuuDonGia.Enabled = !khoaSua;
+        btnXoaBangGia.Enabled = UserSession.IsAdmin && !daLapHoaDon && !bg.DangApDung;
+        btnKichHoat.Enabled = UserSession.IsAdmin && !bg.DangApDung;
 
         lblChiTietTitle.Text = $"CHI TIẾT 7 BẬC GIÁ — BIỂU GIÁ #{bg.MaBangGia}";
-        lblGhiChuSuaGia.ForeColor = daLapHoaDon ? UiHelper.DangerColor : UiHelper.SuccessColor;
-        lblGhiChuSuaGia.Text = daLapHoaDon
-            ? "🔒 Đã tồn tại trong Hóa đơn (UC-04) — Không thể sửa/xóa. Hãy bấm '+ Tạo đợt giá mới' ở thanh trên để ban hành giá mới."
-            : "✏️ Bản nháp chưa phát sinh Hóa đơn — Nhấp vào cột Đơn giá bên dưới để chỉnh sửa rồi bấm 'Lưu cập nhật Đơn giá'.";
+        if (chiXemTheoQuyen)
+        {
+            lblGhiChuSuaGia.ForeColor = UiHelper.PrimaryColor;
+            lblGhiChuSuaGia.Text = $"👁️ Thuế VAT: {bg.TyLeVAT:0.##}% | Phí BVMT: {bg.TyLePhiBVMT:0.##}% — Bạn có thể bấm 'Xuất Excel' để tải bảng giá.";
+        }
+        else
+        {
+            lblGhiChuSuaGia.ForeColor = daLapHoaDon ? UiHelper.DangerColor : UiHelper.SuccessColor;
+            lblGhiChuSuaGia.Text = daLapHoaDon
+                ? "🔒 Đã tồn tại trong Hóa đơn (UC-04) — Không thể sửa/xóa. Hãy bấm '+ Tạo đợt giá mới' ở thanh trên để ban hành giá mới."
+                : "✏️ Bản nháp chưa phát sinh Hóa đơn — Nhấp vào cột Đơn giá bên dưới để chỉnh sửa rồi bấm 'Lưu cập nhật Đơn giá'.";
+        }
 
         pnlDetailHeader.PerformLayout();
     }

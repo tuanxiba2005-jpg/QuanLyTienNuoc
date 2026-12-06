@@ -20,6 +20,9 @@ public class ThanhToanDTO
     public string? TenKhachHang { get; set; }
     public string? DiaChi { get; set; }
     public int TongSanLuong { get; set; }
+    public decimal TienNuocChuaThue { get; set; }
+    public decimal TienVAT { get; set; }
+    public decimal TienPhiBVMT { get; set; }
 
     public string TenHinhThucThu => HinhThucThu == AppConstants.HinhThucThu.ChuyenKhoan
         ? "Chuyển khoản"

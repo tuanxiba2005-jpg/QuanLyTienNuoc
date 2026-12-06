@@ -57,13 +57,13 @@ partial class frmCongNoQuaHan
         lblTuyen.AutoSize = true;
         lblTuyen.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         lblTuyen.Location = new Point(12, 21);
-        lblTuyen.Text = "Tuyến:";
+        lblTuyen.Text = "Khu vực:";
 
         // cboTuyen
         cboTuyen.DropDownStyle = ComboBoxStyle.DropDownList;
         cboTuyen.Font = new Font("Segoe UI", 9.5F);
-        cboTuyen.Location = new Point(66, 17);
-        cboTuyen.Size = new Size(195, 25);
+        cboTuyen.Location = new Point(74, 17);
+        cboTuyen.Size = new Size(188, 25);
         cboTuyen.SelectedIndexChanged += Filter_Changed;
 
         // lblMinNgay
@@ -75,10 +75,10 @@ partial class frmCongNoQuaHan
         // nudMinNgayQuaHan
         nudMinNgayQuaHan.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         nudMinNgayQuaHan.Location = new Point(362, 17);
-        nudMinNgayQuaHan.Maximum = new decimal([3650, 0, 0, 0]);
-        nudMinNgayQuaHan.Minimum = new decimal([1, 0, 0, 0]);
+        nudMinNgayQuaHan.Maximum = 3650;
+        nudMinNgayQuaHan.Minimum = 1;
         nudMinNgayQuaHan.Size = new Size(65, 25);
-        nudMinNgayQuaHan.Value = new decimal([1, 0, 0, 0]);
+        nudMinNgayQuaHan.Value = 1;
         nudMinNgayQuaHan.ValueChanged += Filter_Changed;
 
         // lblNgayUnit

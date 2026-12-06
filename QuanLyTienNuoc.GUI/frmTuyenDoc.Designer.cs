@@ -64,8 +64,8 @@ partial class frmTuyenDoc
 
         txtTimKiem.Font = new Font("Segoe UI", 9.5F);
         txtTimKiem.Margin = new Padding(0, 4, 10, 0);
-        txtTimKiem.PlaceholderText = "Mã tuyến, tên tuyến, khu vực...";
-        txtTimKiem.Size = new Size(170, 25);
+        txtTimKiem.PlaceholderText = "Mã khu vực, tên khu vực, địa bàn...";
+        txtTimKiem.Size = new Size(180, 25);
         txtTimKiem.KeyDown += txtTimKiem_KeyDown;
 
         lblLocNV.AutoSize = true;
@@ -192,7 +192,7 @@ partial class frmTuyenDoc
         Controls.Add(pnlToolbar);
         KeyPreview = true;
         Name = "frmTuyenDoc";
-        Text = "Quản lý Tuyến đọc & Phân công";
+        Text = "Quản lý Khu vực cấp nước & Phân công ghi số";
         Load += frmTuyenDoc_Load;
         KeyDown += frmTuyenDoc_KeyDown;
         pnlToolbar.ResumeLayout(false);

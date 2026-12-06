@@ -29,6 +29,7 @@ public partial class frmKhachHang : Form
         UiHelper.StyleButton(btnTaiLai, UiHelper.NeutralColor);
         UiHelper.StyleButton(btnThemMoi, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnSua, UiHelper.PrimaryColor);
+        UiHelper.StyleButton(btnLichSuKH, Color.FromArgb(2, 132, 199));
         UiHelper.StyleButton(btnKhoaMo, UiHelper.WarningColor);
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
         UiGridHelper.DisableMnemonicsRecursive(this);
@@ -85,8 +86,8 @@ public partial class frmKhachHang : Form
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(KhachHangDTO.MaTuyen),
-            HeaderText = "Tuyến",
-            FillWeight = 58
+            HeaderText = "Khu vực",
+            FillWeight = 62
         });
         dgvKhachHang.Columns.Add(new DataGridViewTextBoxColumn
         {
@@ -110,9 +111,9 @@ public partial class frmKhachHang : Form
 
     private void frmKhachHang_Load(object? sender, EventArgs e)
     {
-        if (!UserSession.IsKeToan && !UserSession.IsAdmin)
+        if (!UserSession.IsKinhDoanh && !UserSession.IsAdmin)
         {
-            UiHelper.ShowError("Bạn không có quyền truy cập chức năng Quản lý Khách hàng.");
+            UiHelper.ShowError("Chỉ Bộ phận Kinh doanh hoặc Quản trị viên mới có quyền Quản lý Khách hàng.");
             Enabled = false;
             return;
         }
@@ -139,7 +140,7 @@ public partial class frmKhachHang : Form
             cboLocNhom.DisplayMember = nameof(SelectItem.Text);
 
             List<TuyenDocDTO> dsTuyen = _tuyenDocBll.LayDanhSach();
-            var locTuyen = new List<SelectItem> { new("", "-- Tất cả tuyến --") };
+            var locTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
             locTuyen.AddRange(dsTuyen.Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
             cboLocTuyen.DataSource = locTuyen;
             cboLocTuyen.ValueMember = nameof(SelectItem.Value);
@@ -216,12 +217,14 @@ public partial class frmKhachHang : Form
         if (kh != null)
         {
             btnSua.Enabled = true;
+            btnLichSuKH.Enabled = true;
             btnKhoaMo.Enabled = true;
             btnKhoaMo.Text = kh.TrangThai ? "🔒 Ngừng cấp nước" : "🔓 Mở cấp nước lại";
         }
         else
         {
             btnSua.Enabled = false;
+            btnLichSuKH.Enabled = false;
             btnKhoaMo.Enabled = false;
             btnKhoaMo.Text = "🔒 Ngừng cấp nước";
         }
@@ -300,6 +303,19 @@ public partial class frmKhachHang : Form
     }
 
     private void btnSua_Click(object? sender, EventArgs e) => MoHopThoaiSua();
+
+    private void btnLichSuKH_Click(object? sender, EventArgs e)
+    {
+        KhachHangDTO? kh = UiGridHelper.GetSelectedItem<KhachHangDTO>(dgvKhachHang);
+        if (kh == null)
+        {
+            UiHelper.ShowWarning("Vui lòng chọn một khách hàng trên bảng để tra cứu hồ sơ & lịch sử tiêu thụ.");
+            return;
+        }
+
+        using var dlg = new frmLichSuKhachHangDialog(kh);
+        dlg.ShowDialog(this);
+    }
 
     private void MoHopThoaiSua()
     {

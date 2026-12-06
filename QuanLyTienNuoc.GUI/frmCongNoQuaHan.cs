@@ -76,7 +76,7 @@ public partial class frmCongNoQuaHan : Form
         dgvQuaHan.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(CongNoViewDTO.TenTuyen),
-            HeaderText = "Tuyến đọc",
+            HeaderText = "Khu vực",
             FillWeight = 120
         });
         dgvQuaHan.Columns.Add(new DataGridViewTextBoxColumn
@@ -127,7 +127,7 @@ public partial class frmCongNoQuaHan : Form
     private void frmCongNoQuaHan_Load(object? sender, EventArgs e)
     {
         _isBinding = true;
-        var dsTuyen = new List<SelectItem> { new("", "-- Tất cả tuyến đọc --") };
+        var dsTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
         dsTuyen.AddRange(_tuyenBll.LayDanhSach().Select(t => new SelectItem(t.TenTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
         cboTuyen.DataSource = dsTuyen;
         cboTuyen.ValueMember = nameof(SelectItem.Value);

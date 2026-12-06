@@ -140,7 +140,7 @@ partial class frmNhatKyHeThong
         // cboGioiHan
         cboGioiHan.DropDownStyle = ComboBoxStyle.DropDownList;
         cboGioiHan.Font = new Font("Segoe UI", 9.5F);
-        cboGioiHan.Items.AddRange(["200", "500", "1000", "2000"]);
+        cboGioiHan.Items.AddRange(new object[] { "200", "500", "1000", "2000" });
         cboGioiHan.Location = new Point(555, 52);
         cboGioiHan.Size = new Size(85, 25);
 

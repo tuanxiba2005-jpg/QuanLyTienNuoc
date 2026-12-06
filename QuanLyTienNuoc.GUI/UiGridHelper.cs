@@ -212,13 +212,19 @@ public static class UiGridHelper
     {
         string s = statusText.Trim().ToLowerInvariant();
 
-        // Nhóm Xanh lá: Đang hoạt động / Đã thu / Đã duyệt / Đang dùng / Đang cấp nước / Đang mở / Đang áp dụng / Bình thường / PASS
+        // Nhóm Xanh lá: Đang hoạt động / Đã thu / Đã duyệt / Đang dùng / Đang cấp nước / Đang mở / Đang áp dụng / Tiền mặt / PASS
         if (s.Contains("đang hoạt động") || s.Contains("đã thu") || s.Contains("đã duyệt") ||
             s.Contains("đang dùng") || s.Contains("đang cấp") || s.Contains("đang mở") ||
-            s.Contains("đang áp dụng") || s.Contains("hiệu lực") && !s.Contains("hết") ||
-            s.Contains("bình thường") || s.Contains("pass"))
+            s.Contains("đang áp dụng") || (s.Contains("hiệu lực") && !s.Contains("hết")) ||
+            s.Contains("bình thường") || s.Contains("tiền mặt") || s.Contains("pass"))
         {
             return (Color.FromArgb(220, 252, 231), Color.FromArgb(134, 239, 172), Color.FromArgb(21, 128, 61));
+        }
+
+        // Nhóm Xanh dương (Sky): Chuyển khoản ngân hàng
+        if (s.Contains("chuyển khoản"))
+        {
+            return (Color.FromArgb(224, 242, 254), Color.FromArgb(125, 211, 252), Color.FromArgb(3, 105, 161));
         }
 
         // Nhóm Đỏ: Đã khóa / Quá hạn / Bị hỏng / Đã hủy / FAIL

@@ -75,14 +75,14 @@ partial class frmTinhTienHoaDon
         // lblTuyen
         lblTuyen.AutoSize = true;
         lblTuyen.Font = new Font("Segoe UI", 9.5F);
-        lblTuyen.Location = new Point(156, 21);
-        lblTuyen.Text = "Tuyến:";
+        lblTuyen.Location = new Point(152, 21);
+        lblTuyen.Text = "Khu vực:";
 
         // cboTuyen
         cboTuyen.DropDownStyle = ComboBoxStyle.DropDownList;
         cboTuyen.Font = new Font("Segoe UI", 9.5F);
-        cboTuyen.Location = new Point(204, 17);
-        cboTuyen.Size = new Size(160, 25);
+        cboTuyen.Location = new Point(212, 17);
+        cboTuyen.Size = new Size(155, 25);
         cboTuyen.SelectedIndexChanged += Filter_Changed;
 
         // lblTrangThai

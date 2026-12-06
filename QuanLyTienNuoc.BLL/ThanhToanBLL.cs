@@ -11,6 +11,7 @@ namespace QuanLyTienNuoc.BLL;
 public class ThanhToanBLL
 {
     private readonly ThanhToanDAL _thanhToanDal = new();
+    private readonly NguoiDungDAL _nguoiDungDal = new();
 
     public List<CongNoViewDTO> TraCuuCongNo(
         string? tuKhoa = null,
@@ -24,6 +25,28 @@ public class ThanhToanBLL
     public List<ThanhToanDTO> LayPhieuThuGanDay(int top = 50, string? tuKhoa = null)
     {
         return _thanhToanDal.LayDanhSachPhieuThuGanDay(top, tuKhoa);
+    }
+
+    /// <summary>
+    /// Dành cho Kế toán: Đối soát sổ quỹ &amp; bảng kê phiếu thu theo khoảng ngày, thu ngân, hình thức thu, kỳ hóa đơn
+    /// </summary>
+    public List<ThanhToanDTO> TraCuuSoQuyDoiSoat(
+        DateTime? tuNgay = null,
+        DateTime? denNgay = null,
+        int? maThuNgan = null,
+        string? hinhThucThu = null,
+        string? maKy = null,
+        string? tuKhoa = null)
+    {
+        if (tuNgay.HasValue && denNgay.HasValue && tuNgay.Value.Date > denNgay.Value.Date)
+            throw new ArgumentException("Ngày bắt đầu đối soát không được lớn hơn ngày kết thúc.");
+
+        return _thanhToanDal.TraCuuSoQuyDoiSoat(tuNgay, denNgay, maThuNgan, hinhThucThu, maKy, tuKhoa);
+    }
+
+    public List<NguoiDungDTO> LayDanhSachThuNgan()
+    {
+        return _nguoiDungDal.LayDanhSach(vaiTro: AppConstants.VaiTro.ThuNgan);
     }
 
     public ThanhToanDTO? LayPhieuThuTheoMaHoaDon(string maHoaDon)

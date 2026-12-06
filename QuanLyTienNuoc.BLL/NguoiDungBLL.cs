@@ -16,6 +16,8 @@ public class NguoiDungBLL
     {
         AppConstants.VaiTro.Admin,
         AppConstants.VaiTro.GhiChiSo,
+        AppConstants.VaiTro.NghiepVu,
+        AppConstants.VaiTro.KinhDoanh,
         AppConstants.VaiTro.KeToan,
         AppConstants.VaiTro.ThuNgan
     };
