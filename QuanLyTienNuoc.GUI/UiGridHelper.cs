@@ -306,44 +306,7 @@ public static class UiGridHelper
 
         try
         {
-            var visibleCols = templateGrid.Columns.Cast<DataGridViewColumn>()
-                .Where(c => c.Visible)
-                .OrderBy(c => c.DisplayIndex)
-                .Select(c => new
-                {
-                    Header = c.HeaderText,
-                    Format = c.DefaultCellStyle?.Format,
-                    Property = !string.IsNullOrWhiteSpace(c.DataPropertyName)
-                        ? typeof(T).GetProperty(c.DataPropertyName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-                        : null
-                })
-                .ToList();
-
-            var sb = new StringBuilder();
-            sb.AppendLine(string.Join(",", visibleCols.Select(c => EscapeCsvValue(c.Header))));
-
-            foreach (T item in fullFilteredItems)
-            {
-                var rowValues = visibleCols.Select(col =>
-                {
-                    object? raw = col.Property?.GetValue(item);
-                    if (raw == null) return string.Empty;
-
-                    string formatted = raw switch
-                    {
-                        DateTime dt => !string.IsNullOrEmpty(col.Format) ? dt.ToString(col.Format) : dt.ToString("dd/MM/yyyy"),
-                        IFormattable formattable when !string.IsNullOrEmpty(col.Format) => formattable.ToString(col.Format, null),
-                        bool b => b ? "Có" : "Không",
-                        _ => raw.ToString() ?? string.Empty
-                    };
-                    return EscapeCsvValue(formatted);
-                });
-
-                sb.AppendLine(string.Join(",", rowValues));
-            }
-
-            // UTF8Encoding(true) ghi BOM 0xEF,0xBB,0xBF để Excel mở trực tiếp hiển thị chuẩn tiếng Việt
-            File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            WriteFilteredListCsv(sfd.FileName, fullFilteredItems, templateGrid);
 
             if (UiHelper.Confirm(
                     $"Đã xuất thành công toàn bộ {fullFilteredItems.Count:N0} bản ghi ra file:\r\n{sfd.FileName}\r\n\r\nBạn có muốn mở file này ngay không?",
@@ -360,6 +323,44 @@ public static class UiGridHelper
         {
             UiHelper.ShowError($"Không thể xuất file Excel (.csv): {ex.Message}");
         }
+    }
+
+    internal static void WriteFilteredListCsv<T>(string path, IReadOnlyList<T> items, DataGridView grid)
+    {
+        var (headers, rows) = BuildExportTable(items, grid);
+        using var writer = new StreamWriter(path, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        writer.WriteLine(string.Join(",", headers.Select(EscapeCsvValue)));
+        foreach (string[] row in rows)
+            writer.WriteLine(string.Join(",", row.Select(EscapeCsvValue)));
+    }
+
+    internal static (string[] Headers, IEnumerable<string[]> Rows) BuildExportTable<T>(
+        IReadOnlyList<T> items, DataGridView grid)
+    {
+        var columns = grid.Columns.Cast<DataGridViewColumn>()
+            .Where(c => c.Visible)
+            .OrderBy(c => c.DisplayIndex)
+            .Select(c => new
+            {
+                Header = c.HeaderText,
+                Format = c.DefaultCellStyle.Format,
+                Property = string.IsNullOrWhiteSpace(c.DataPropertyName) ? null : typeof(T).GetProperty(
+                    c.DataPropertyName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
+            })
+            .ToArray();
+
+        var rows = items.Select(item => columns.Select(col =>
+        {
+            var value = col.Property?.GetValue(item);
+            return value switch
+            {
+                DateTime date => date.ToString(string.IsNullOrEmpty(col.Format) ? "dd/MM/yyyy" : col.Format),
+                IFormattable formattable when !string.IsNullOrEmpty(col.Format) => formattable.ToString(col.Format, null),
+                bool state => state ? "Có" : "Không",
+                _ => value?.ToString() ?? string.Empty
+            };
+        }).ToArray());
+        return (columns.Select(col => col.Header).ToArray(), rows);
     }
 
     private static string EscapeCsvValue(string value)

@@ -16,10 +16,24 @@ partial class frmBaoCaoThongKe
     private void InitializeComponent()
     {
         pnlFilter = new Panel();
+        lblLoaiBaoCao = new Label();
+        cboLoaiBaoCao = new ComboBox();
         lblNam = new Label();
         cboNam = new ComboBox();
         lblKy = new Label();
         cboKy = new ComboBox();
+        cboPhamViNgay = new ComboBox();
+        lblNamTongKet = new Label();
+        cboNamTongKet = new ComboBox();
+        lblThang = new Label();
+        cboThang = new ComboBox();
+        lblTuNgay = new Label();
+        dtpTuNgay = new DateTimePicker();
+        lblDenNgay = new Label();
+        dtpDenNgay = new DateTimePicker();
+        pnlThaoTac = new FlowLayoutPanel();
+        lblNhomKhachHang = new Label();
+        cboNhomKhachHang = new ComboBox();
         btnThongKe = new Button();
         btnXuatExcel = new Button();
         btnInBaoCao = new Button();
@@ -52,6 +66,7 @@ partial class frmBaoCaoThongKe
         dgvBaoCao = new DataGridView();
         pagination = new PaginationControl();
         pnlFilter.SuspendLayout();
+        pnlThaoTac.SuspendLayout();
         tlpKpi.SuspendLayout();
         pnlKpi1.SuspendLayout();
         pnlKpi2.SuspendLayout();
@@ -66,60 +81,166 @@ partial class frmBaoCaoThongKe
 
         // pnlFilter
         pnlFilter.BackColor = Color.White;
-        pnlFilter.Controls.Add(btnInBaoCao);
-        pnlFilter.Controls.Add(btnXuatExcel);
-        pnlFilter.Controls.Add(btnThongKe);
+        pnlFilter.Controls.Add(pnlThaoTac);
+        pnlFilter.Controls.Add(cboLoaiBaoCao);
+        pnlFilter.Controls.Add(lblLoaiBaoCao);
         pnlFilter.Controls.Add(cboKy);
         pnlFilter.Controls.Add(lblKy);
         pnlFilter.Controls.Add(cboNam);
         pnlFilter.Controls.Add(lblNam);
+        pnlFilter.Controls.Add(cboPhamViNgay);
+        pnlFilter.Controls.Add(lblNamTongKet);
+        pnlFilter.Controls.Add(cboNamTongKet);
+        pnlFilter.Controls.Add(lblThang);
+        pnlFilter.Controls.Add(cboThang);
+        pnlFilter.Controls.Add(lblTuNgay);
+        pnlFilter.Controls.Add(dtpTuNgay);
+        pnlFilter.Controls.Add(lblDenNgay);
+        pnlFilter.Controls.Add(dtpDenNgay);
         pnlFilter.Dock = DockStyle.Top;
-        pnlFilter.Height = 62;
+        pnlFilter.Height = 91;
+
+        lblLoaiBaoCao.AutoSize = true;
+        lblLoaiBaoCao.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+        lblLoaiBaoCao.Location = new Point(16, 17);
+        lblLoaiBaoCao.Text = "Báo cáo";
+
+        cboLoaiBaoCao.AccessibleName = "Loại báo cáo";
+        cboLoaiBaoCao.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboLoaiBaoCao.Location = new Point(86, 13);
+        cboLoaiBaoCao.Size = new Size(212, 25);
+        cboLoaiBaoCao.TabIndex = 0;
+        cboLoaiBaoCao.SelectedIndexChanged += LoaiBaoCao_Changed;
 
         // lblNam
         lblNam.AutoSize = true;
         lblNam.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-        lblNam.Location = new Point(16, 21);
+        lblNam.Location = new Point(306, 17);
         lblNam.Text = "Năm báo cáo:";
 
         // cboNam
         cboNam.DropDownStyle = ComboBoxStyle.DropDownList;
         cboNam.Font = new Font("Segoe UI", 9.5F);
-        cboNam.Location = new Point(112, 17);
-        cboNam.Size = new Size(145, 25);
-        cboNam.SelectedIndexChanged += Filter_Changed;
+        cboNam.Location = new Point(403, 13);
+        cboNam.Size = new Size(121, 25);
+        cboNam.TabIndex = 1;
+        cboNam.SelectedIndexChanged += NamBaoCao_Changed;
 
         // lblKy
         lblKy.AutoSize = true;
         lblKy.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-        lblKy.Location = new Point(272, 21);
+        lblKy.Location = new Point(536, 17);
         lblKy.Text = "Kỳ ghi chỉ số:";
 
         // cboKy
         cboKy.DropDownStyle = ComboBoxStyle.DropDownList;
         cboKy.Font = new Font("Segoe UI", 9.5F);
-        cboKy.Location = new Point(365, 17);
-        cboKy.Size = new Size(155, 25);
+        cboKy.Location = new Point(632, 13);
+        cboKy.Size = new Size(140, 25);
+        cboKy.TabIndex = 2;
         cboKy.SelectedIndexChanged += Filter_Changed;
 
+        cboPhamViNgay.AccessibleName = "Cách lọc tổng kết doanh thu";
+        cboPhamViNgay.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboPhamViNgay.Items.AddRange(new object[] { "Theo tháng", "Theo khoảng ngày" });
+        cboPhamViNgay.Location = new Point(306, 13);
+        cboPhamViNgay.Size = new Size(132, 25);
+        cboPhamViNgay.TabIndex = 1;
+        cboPhamViNgay.Visible = false;
+        cboPhamViNgay.SelectedIndexChanged += PhamViBaoCao_Changed;
+
+        lblNamTongKet.AutoSize = true;
+        lblNamTongKet.Location = new Point(450, 17);
+        lblNamTongKet.Text = "Năm báo cáo";
+        lblNamTongKet.Visible = false;
+        cboNamTongKet.AccessibleName = "Năm báo cáo doanh thu";
+        cboNamTongKet.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboNamTongKet.Location = new Point(534, 13);
+        cboNamTongKet.Size = new Size(78, 25);
+        cboNamTongKet.TabIndex = 2;
+        cboNamTongKet.Visible = false;
+        cboNamTongKet.SelectedIndexChanged += Filter_Changed;
+
+        lblThang.AutoSize = true;
+        lblThang.Location = new Point(623, 17);
+        lblThang.Text = "Tháng";
+        lblThang.Visible = false;
+        cboThang.AccessibleName = "Tháng báo cáo doanh thu";
+        cboThang.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboThang.Location = new Point(675, 13);
+        cboThang.Size = new Size(97, 25);
+        cboThang.TabIndex = 3;
+        cboThang.Visible = false;
+        cboThang.SelectedIndexChanged += Filter_Changed;
+
+        lblTuNgay.AutoSize = true;
+        lblTuNgay.Location = new Point(450, 17);
+        lblTuNgay.Text = "Từ ngày";
+        lblTuNgay.Visible = false;
+        dtpTuNgay.AccessibleName = "Từ ngày thu";
+        dtpTuNgay.Format = DateTimePickerFormat.Custom;
+        dtpTuNgay.CustomFormat = "dd/MM/yyyy";
+        dtpTuNgay.Location = new Point(499, 13);
+        dtpTuNgay.Size = new Size(105, 25);
+        dtpTuNgay.TabIndex = 2;
+        dtpTuNgay.Visible = false;
+        dtpTuNgay.ValueChanged += Filter_Changed;
+
+        lblDenNgay.AutoSize = true;
+        lblDenNgay.Location = new Point(612, 17);
+        lblDenNgay.Text = "Đến ngày";
+        lblDenNgay.Visible = false;
+        dtpDenNgay.AccessibleName = "Đến ngày thu";
+        dtpDenNgay.Format = DateTimePickerFormat.Custom;
+        dtpDenNgay.CustomFormat = "dd/MM/yyyy";
+        dtpDenNgay.Location = new Point(673, 13);
+        dtpDenNgay.Size = new Size(106, 25);
+        dtpDenNgay.TabIndex = 3;
+        dtpDenNgay.Visible = false;
+        dtpDenNgay.ValueChanged += Filter_Changed;
+
+        pnlThaoTac.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        pnlThaoTac.Location = new Point(16, 46);
+        pnlThaoTac.Size = new Size(1113, 40);
+        pnlThaoTac.TabIndex = 4;
+        pnlThaoTac.WrapContents = false;
+        pnlThaoTac.Controls.Add(lblNhomKhachHang);
+        pnlThaoTac.Controls.Add(cboNhomKhachHang);
+        pnlThaoTac.Controls.Add(btnThongKe);
+        pnlThaoTac.Controls.Add(btnXuatExcel);
+        pnlThaoTac.Controls.Add(btnInBaoCao);
+
+        lblNhomKhachHang.AutoSize = true;
+        lblNhomKhachHang.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+        lblNhomKhachHang.Margin = new Padding(0, 8, 9, 0);
+        lblNhomKhachHang.Text = "Nhóm khách hàng";
+
+        cboNhomKhachHang.AccessibleName = "Nhóm khách hàng";
+        cboNhomKhachHang.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboNhomKhachHang.Margin = new Padding(0, 4, 12, 0);
+        cboNhomKhachHang.Size = new Size(150, 25);
+        cboNhomKhachHang.TabIndex = 0;
+        cboNhomKhachHang.SelectedIndexChanged += PhamViBaoCao_Changed;
+
         // btnThongKe
-        btnThongKe.Location = new Point(532, 15);
+        btnThongKe.Margin = new Padding(0, 0, 8, 0);
         btnThongKe.Size = new Size(125, 34);
-        btnThongKe.Text = "🔄 Tổng hợp (F5)";
+        btnThongKe.TabIndex = 1;
+        btnThongKe.Text = "Tổng hợp (F5)";
         btnThongKe.Click += btnThongKe_Click;
 
         // btnXuatExcel
-        btnXuatExcel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnXuatExcel.Location = new Point(768, 13);
-        btnXuatExcel.Size = new Size(165, 36);
-        btnXuatExcel.Text = "📥 Xuất Excel (.csv)";
+        btnXuatExcel.Margin = new Padding(0, 0, 8, 0);
+        btnXuatExcel.Size = new Size(127, 34);
+        btnXuatExcel.TabIndex = 2;
+        btnXuatExcel.Text = "Xuất CSV";
         btnXuatExcel.Click += btnXuatExcel_Click;
 
         // btnInBaoCao
-        btnInBaoCao.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnInBaoCao.Location = new Point(942, 13);
-        btnInBaoCao.Size = new Size(190, 36);
-        btnInBaoCao.Text = "🖨️ In Báo cáo (Ctrl+P)";
+        btnInBaoCao.Margin = new Padding(0);
+        btnInBaoCao.Size = new Size(151, 34);
+        btnInBaoCao.TabIndex = 3;
+        btnInBaoCao.Text = "In báo cáo (Ctrl+P)";
         btnInBaoCao.Click += btnInBaoCao_Click;
 
         // tlpKpi
@@ -285,7 +406,7 @@ partial class frmBaoCaoThongKe
         lblChartRightTitle.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         lblChartRightTitle.ForeColor = Color.FromArgb(15, 23, 42);
         lblChartRightTitle.Height = 24;
-        lblChartRightTitle.Text = "🧩 CƠ CẤU DOANH THU THEO 4 NHÓM ĐỐI TƯỢNG";
+        lblChartRightTitle.Text = "CƠ CẤU PHÁT SINH THEO NHÓM KHÁCH HÀNG";
 
         pnlChartTheoNhom.Dock = DockStyle.Fill;
         pnlChartTheoNhom.Paint += pnlChartTheoNhom_Paint;
@@ -305,7 +426,8 @@ partial class frmBaoCaoThongKe
         lblGridHeader.ForeColor = Color.FromArgb(15, 23, 42);
         lblGridHeader.Height = 34;
         lblGridHeader.Padding = new Padding(12, 0, 0, 0);
-        lblGridHeader.Text = "BẢNG THỐNG KÊ CHI TIẾT THEO KỲ & 4 NHÓM ĐỐI TƯỢNG (vw_ThongKeDoanhThuTheoKy)";
+        lblGridHeader.AutoEllipsis = true;
+        lblGridHeader.Text = "SẢN LƯỢNG & TIỀN NƯỚC THEO NHÓM KHÁCH HÀNG";
         lblGridHeader.TextAlign = ContentAlignment.MiddleLeft;
 
         // pagination
@@ -327,11 +449,13 @@ partial class frmBaoCaoThongKe
         Controls.Add(pnlFilter);
         KeyPreview = true;
         Name = "frmBaoCaoThongKe";
-        Text = "Báo cáo Thống kê Doanh thu & Công nợ theo kỳ";
+        Text = "Báo cáo tiền nước";
         Load += frmBaoCaoThongKe_Load;
         KeyDown += frmBaoCaoThongKe_KeyDown;
         pnlFilter.ResumeLayout(false);
         pnlFilter.PerformLayout();
+        pnlThaoTac.ResumeLayout(false);
+        pnlThaoTac.PerformLayout();
         tlpKpi.ResumeLayout(false);
         pnlKpi1.ResumeLayout(false);
         pnlKpi1.PerformLayout();
@@ -350,10 +474,24 @@ partial class frmBaoCaoThongKe
     }
 
     private Panel pnlFilter;
+    private Label lblLoaiBaoCao;
+    private ComboBox cboLoaiBaoCao;
     private Label lblNam;
     private ComboBox cboNam;
     private Label lblKy;
     private ComboBox cboKy;
+    private ComboBox cboPhamViNgay;
+    private Label lblNamTongKet;
+    private ComboBox cboNamTongKet;
+    private Label lblThang;
+    private ComboBox cboThang;
+    private Label lblTuNgay;
+    private DateTimePicker dtpTuNgay;
+    private Label lblDenNgay;
+    private DateTimePicker dtpDenNgay;
+    private FlowLayoutPanel pnlThaoTac;
+    private Label lblNhomKhachHang;
+    private ComboBox cboNhomKhachHang;
     private Button btnThongKe;
     private Button btnXuatExcel;
     private Button btnInBaoCao;

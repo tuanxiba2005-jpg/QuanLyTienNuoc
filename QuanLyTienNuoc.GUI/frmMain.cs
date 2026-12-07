@@ -68,7 +68,7 @@ public partial class frmMain : Form
 
                 ThemNhanNhom("GIÁM SÁT & KIỂM TOÁN");
                 ThemNutMenu("BaoCao", "📊  Báo cáo & Thống kê", (btn) =>
-                    MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO THỐNG KÊ DOANH THU & CÔNG NỢ"));
+                    MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO TIỀN NƯỚC"));
                 ThemNutMenu("DoiSoat", "🏦  Đối soát Sổ quỹ", (btn) =>
                     MoFormCon(new frmDoiSoatThuNgan(), btn, "ĐỐI SOÁT PHIẾU THU & SỔ QUỸ THU NGÂN"));
                 ThemNutMenu("CongNoQuaHan", "⏰  Danh sách Nợ quá hạn", (btn) =>
@@ -125,8 +125,8 @@ public partial class frmMain : Form
                     MoFormCon(new frmDoiSoatThuNgan(), btn, "ĐỐI SOÁT PHIẾU THU & CHỐT SỔ QUỸ THU NGÂN"));
 
                 ThemNhanNhom("BÁO CÁO THUẾ & CÔNG NỢ");
-                ThemNutMenu("BaoCao", "📊  Báo cáo Doanh thu & Thuế", (btn) =>
-                    MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO DOANH THU, THUẾ VAT (5%) & PHÍ BVMT (10%)"));
+                ThemNutMenu("BaoCao", "📊  Báo cáo Doanh thu", (btn) =>
+                    MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO TIỀN NƯỚC"));
                 ThemNutMenu("CongNoQuaHan", "⏰  Theo dõi Công nợ quá hạn", (btn) =>
                     MoFormCon(new frmCongNoQuaHan(), btn, "THEO DÕI CÔNG NỢ TỒN ĐỌNG & QUÁ HẠN"));
                 ThemNutMenu("BangGia", "💧  Xem Biểu giá & Thuế phí", (btn) =>

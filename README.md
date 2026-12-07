@@ -37,3 +37,9 @@ Solution `QuanLyTienNuoc.sln` gồm 4 project tách biệt rõ ràng:
 3. **Cấu hình kết nối mạng LAN (Client – Server)**:
    - Mặc định ứng dụng kết nối tới `Server=.\SQLEXPRESS;Database=QuanLyTienNuoc;Trusted_Connection=True;TrustServerCertificate=True;` trong `QuanLyTienNuoc.GUI/appsettings.json`.
    - Ngay tại màn hình Đăng nhập (`frmLogin`), nhấn nút **"⚙ Cấu hình Server"** để đổi nhanh địa chỉ IP máy chủ SQL Server trong mạng LAN.
+
+## 4. Báo cáo tiền nước
+
+- **Theo nhóm khách hàng** có danh sách chọn năm, kỳ ghi chỉ số và nhóm khách hàng. Chọn **Tất cả các nhóm** hoặc một nhóm **Sinh hoạt, Hành chính, Sản xuất, Kinh doanh**. Báo cáo tổng hợp số hóa đơn, sản lượng, tiền nước, VAT, phí và phát sinh theo kỳ hóa đơn của các nhóm được chọn. Hóa đơn đã hủy được loại khỏi số liệu.
+- **Tổng kết doanh thu** dành cho Kế toán và Quản trị viên. Chọn năm và tháng trong danh sách hoặc chọn khoảng ngày để so sánh phát sinh của toàn kỳ hóa đơn trong các tháng tương ứng với tiền thực thu trong đúng khoảng ngày thu đã chọn. Tiền thực thu có số phiếu, tiền mặt và chuyển khoản.
+- Mỗi báo cáo có bản in và xuất CSV theo bộ lọc, gồm tất cả các trang.
