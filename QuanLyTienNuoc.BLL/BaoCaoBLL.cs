@@ -10,12 +10,25 @@ public class BaoCaoBLL
 {
     private readonly BaoCaoDAL _baoCaoDal = new();
 
-    public List<DoanhThuTheoKyViewDTO> LayThongKeDoanhThu(string? maKy = null, int? nam = null)
+    public List<DoanhThuTheoKyViewDTO> LayThongKeDoanhThu(
+        string? maKy = null, int? nam = null, string? nhomDoiTuong = null)
     {
-        return _baoCaoDal.LayThongKeDoanhThu(maKy, nam);
+        return _baoCaoDal.LayThongKeDoanhThu(maKy, nam, nhomDoiTuong);
     }
 
-    public List<int> LayDanhSachNam() => _baoCaoDal.LayDanhSachNamCoDuLieu();
+    public List<int> LayDanhSachNam(bool baoGomNamThuTien = false) =>
+        _baoCaoDal.LayDanhSachNamCoDuLieu(baoGomNamThuTien);
+
+    public List<TongKetDoanhThuDTO> LayTongKetDoanhThu(DateTime tuNgay, DateTime denNgay)
+    {
+        if (!UserSession.IsAdmin && !UserSession.IsKeToan)
+            throw new UnauthorizedAccessException("Chỉ Quản trị viên hoặc Kế toán được xem tổng kết doanh thu.");
+
+        if (tuNgay.Date > denNgay.Date || denNgay.Date == DateTime.MaxValue.Date)
+            throw new ArgumentException("Khoảng ngày báo cáo không hợp lệ.");
+
+        return _baoCaoDal.LayTongKetDoanhThu(tuNgay.Date, denNgay.Date);
+    }
 
     public TongQuanHeThongDTO LayTongQuanDashboard()
     {
