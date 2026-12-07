@@ -31,6 +31,7 @@ public partial class frmKyGhiChiSo : Form
         UiHelper.StyleButton(btnChotKy, UiHelper.DangerColor);
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTimKiem, () => ApDungBoLoc(resetPage: true), () => _isBinding);
 
         CauHinhCotLuoi();
     }
@@ -162,7 +163,12 @@ public partial class frmKyGhiChiSo : Form
         string kw = txtTimKiem.Text.Trim();
         if (!string.IsNullOrEmpty(kw))
         {
-            query = query.Where(k => k.MaKy.Contains(kw, StringComparison.OrdinalIgnoreCase));
+            string[] tokens = VietnameseSearchHelper.SplitTokens(kw);
+            query = query.Where(k => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                k.MaKy,
+                k.Nam.ToString(),
+                k.TenTrangThaiKy));
         }
 
         string? namVal = cboLocNam.SelectedValue?.ToString();

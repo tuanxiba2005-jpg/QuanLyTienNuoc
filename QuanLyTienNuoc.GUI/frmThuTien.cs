@@ -40,6 +40,7 @@ public partial class frmThuTien : Form
         UiHelper.StyleButton(btnXemChiTietBac, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnInLaiBienNhan, Color.FromArgb(51, 65, 85));
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTimKiem, () => TaiDanhSachCongNoVaPhieuThu(), () => _isBinding);
 
         CauHinhCotLuoi();
     }

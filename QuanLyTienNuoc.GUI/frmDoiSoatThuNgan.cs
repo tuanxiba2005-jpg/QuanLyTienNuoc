@@ -35,6 +35,7 @@ public partial class frmDoiSoatThuNgan : Form
         UiHelper.StyleButton(btnXuatExcel, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnInBangKe, Color.FromArgb(30, 58, 138));
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTimKiem, () => TaiDuLieuSoQuy(resetPage: true), () => _isBinding);
 
         CauHinhCotLuoi();
     }

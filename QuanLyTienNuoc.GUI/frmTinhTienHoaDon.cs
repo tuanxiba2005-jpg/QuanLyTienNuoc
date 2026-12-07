@@ -30,6 +30,7 @@ public partial class frmTinhTienHoaDon : Form
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(30, 58, 138));
         UiHelper.StyleButton(btnHuyHoaDon, UiHelper.DangerColor);
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTuKhoa, () => TaiDanhSach(), () => _isBinding);
 
         CauHinhCotLuoi();
     }

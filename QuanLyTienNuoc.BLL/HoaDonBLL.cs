@@ -21,7 +21,25 @@ public class HoaDonBLL
         string? trangThaiThanhToan = null,
         string? tuKhoa = null)
     {
-        return _hoaDonDal.LayDanhSachHoaDon(maKy, maTuyen, trangThaiThanhToan, tuKhoa);
+        List<HoaDonDTO> ds = _hoaDonDal.LayDanhSachHoaDon(maKy, maTuyen, trangThaiThanhToan, tuKhoa: null);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(h => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                h.MaHoaDon,
+                h.MaKy,
+                h.MaKH,
+                h.TenKhachHang,
+                h.DiaChi,
+                h.SoDienThoai,
+                h.MaTuyen,
+                h.TenTuyen,
+                h.SoSeriDongHo,
+                h.TenNhomDoiTuong,
+                h.TenTrangThaiThanhToan))
+            .ToList();
     }
 
     public (HoaDonDTO HoaDon, List<ChiTietHoaDonDTO> ChiTietBac) LayHoaDonKemChiTiet(string maHoaDon)

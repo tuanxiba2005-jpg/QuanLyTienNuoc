@@ -33,6 +33,7 @@ public partial class frmDongHoNuoc : Form
         UiHelper.StyleButton(btnMoThayDongHo, Color.FromArgb(30, 58, 138));
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTimKiem, () => TaiDanhSach(resetPage: true), () => _isBinding);
 
         CauHinhCotDataGridView();
     }

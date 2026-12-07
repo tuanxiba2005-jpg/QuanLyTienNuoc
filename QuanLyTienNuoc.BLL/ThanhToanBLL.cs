@@ -19,12 +19,46 @@ public class ThanhToanBLL
         string? tenTuyen = null,
         int? soNgayQuaHanToiThieu = null)
     {
-        return _thanhToanDal.TraCuuCongNo(tuKhoa, maKy, tenTuyen, soNgayQuaHanToiThieu);
+        List<CongNoViewDTO> ds = _thanhToanDal.TraCuuCongNo(tuKhoa: null, maKy, tenTuyen, soNgayQuaHanToiThieu);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(c => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                c.MaHoaDon,
+                c.MaKy,
+                c.MaKH,
+                c.TenKhachHang,
+                c.DiaChi,
+                c.SoDienThoai,
+                c.TenTuyen,
+                c.TenNhomDoiTuong,
+                c.TinhTrangNo))
+            .ToList();
     }
 
     public List<ThanhToanDTO> LayPhieuThuGanDay(int top = 50, string? tuKhoa = null)
     {
-        return _thanhToanDal.LayDanhSachPhieuThuGanDay(top, tuKhoa);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        int fetchLimit = tokens.Length == 0 ? top : Math.Max(top, 500);
+        List<ThanhToanDTO> ds = _thanhToanDal.LayDanhSachPhieuThuGanDay(fetchLimit, tuKhoa: null);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(p => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                p.MaThanhToan.ToString(),
+                p.MaHoaDon,
+                p.MaKy,
+                p.MaKH,
+                p.TenKhachHang,
+                p.DiaChi,
+                p.TenHinhThucThu,
+                p.TenThuNgan,
+                p.GhiChu))
+            .Take(top)
+            .ToList();
     }
 
     /// <summary>
@@ -41,7 +75,23 @@ public class ThanhToanBLL
         if (tuNgay.HasValue && denNgay.HasValue && tuNgay.Value.Date > denNgay.Value.Date)
             throw new ArgumentException("Ngày bắt đầu đối soát không được lớn hơn ngày kết thúc.");
 
-        return _thanhToanDal.TraCuuSoQuyDoiSoat(tuNgay, denNgay, maThuNgan, hinhThucThu, maKy, tuKhoa);
+        List<ThanhToanDTO> ds = _thanhToanDal.TraCuuSoQuyDoiSoat(tuNgay, denNgay, maThuNgan, hinhThucThu, maKy, tuKhoa: null);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(p => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                p.MaThanhToan.ToString(),
+                p.MaHoaDon,
+                p.MaKy,
+                p.MaKH,
+                p.TenKhachHang,
+                p.DiaChi,
+                p.TenHinhThucThu,
+                p.TenThuNgan,
+                p.GhiChu))
+            .ToList();
     }
 
     public List<NguoiDungDTO> LayDanhSachThuNgan()

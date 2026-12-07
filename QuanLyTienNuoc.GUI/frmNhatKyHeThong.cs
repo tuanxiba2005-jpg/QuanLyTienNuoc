@@ -23,6 +23,7 @@ public partial class frmNhatKyHeThong : Form
         UiHelper.StyleButton(btnLamMoi, UiHelper.NeutralColor);
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTuKhoa, () => TraCuuNhatKy(resetPage: true), () => _isBinding);
 
         cboGioiHan.SelectedIndex = 1; // Mặc định 500 dòng
         dtpTuNgay.Value = DateTime.Today.AddDays(-30);

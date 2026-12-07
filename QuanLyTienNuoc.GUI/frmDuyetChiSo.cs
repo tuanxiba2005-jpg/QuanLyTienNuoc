@@ -39,6 +39,7 @@ public partial class frmDuyetChiSo : Form
         UiHelper.StyleButton(btnDuyetLe, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnBoDuyet, UiHelper.WarningColor);
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTuKhoa, () => TaiDanhSach(), () => _isBinding);
 
         cboTinhTrangHC.DataSource = new List<SelectItem>
         {

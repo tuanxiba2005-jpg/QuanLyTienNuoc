@@ -31,6 +31,7 @@ public partial class frmThayDongHo : Form
         UiHelper.StyleButton(btnLapBienBanMoi, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTimLichSu, () => TaiLichSuThayDongHo(resetPage: true), () => _isBinding);
 
         CauHinhCotDataGridView();
     }

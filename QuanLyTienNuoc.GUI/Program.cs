@@ -1,5 +1,6 @@
 using System.Text;
 using QuanLyTienNuoc.BLL;
+using QuanLyTienNuoc.DTO;
 
 namespace QuanLyTienNuoc.GUI;
 
@@ -77,11 +78,17 @@ internal static class Program
             }
             sb.AppendLine($"TỔNG KẾT DESIGNER: {okCount}/{formFactories.Length} Form khởi tạo thành công (0 lỗi).");
 
+            bool searchPassed =
+                VietnameseSearchHelper.Matches("do thi kinh", "Đỗ Thị Kinh Doanh", "kinhdoanh1") &&
+                VietnameseSearchHelper.Matches("binh t02 0912", "KH0002", "Trần Thị Bình (Nhà trọ)", "45 Cầu Giấy", "0912000002", "T02") &&
+                !VietnameseSearchHelper.Matches("binh t01", "KH0002", "Trần Thị Bình (Nhà trọ)", "T02");
+            sb.AppendLine($"KIỂM THỬ SMART SEARCH KHÔNG DẤU & ĐA TỪ KHÓA: {(searchPassed ? "PASS (100%)" : "FAIL")}");
+
             if (args.Length >= 2 && !string.IsNullOrWhiteSpace(args[1]))
             {
                 File.WriteAllText(args[1], sb.ToString(), Encoding.UTF8);
             }
-            return (bllPassed && designerPassed) ? 0 : 1;
+            return (bllPassed && designerPassed && searchPassed) ? 0 : 1;
         }
 
         ApplicationConfiguration.Initialize();

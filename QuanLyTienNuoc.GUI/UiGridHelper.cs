@@ -462,6 +462,76 @@ public static class UiGridHelper
         dialog.ClientSize = new Size(dialog.ClientSize.Width, Math.Min(totalClientHeight, maxClientHeight));
     }
 
+    /// <summary>
+    /// Gắn tính năng Tìm kiếm tức thời có trễ chống giật (Live Debounced Search 250ms) cho ô TextBox từ khóa:
+    /// - Gõ đến đâu, dừng tay 250ms bảng tự động lọc mượt đến đấy (không cần bấm nút Tìm kiếm)
+    /// - Nhấn Enter: Lọc ngay lập tức (0ms)
+    /// - Nhấn Esc: Xóa nhanh từ khóa và nạp lại toàn bộ danh sách ngay lập tức
+    /// </summary>
+    public static void AttachLiveSearch(
+        TextBox txt,
+        Action onSearchTriggered,
+        Func<bool>? shouldIgnore = null,
+        int debounceMs = 250)
+    {
+        var timer = new System.Windows.Forms.Timer { Interval = Math.Max(80, debounceMs) };
+        bool internalSuppress = false;
+
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (!txt.IsDisposed && txt.IsHandleCreated && (shouldIgnore == null || !shouldIgnore()))
+            {
+                onSearchTriggered();
+            }
+        };
+
+        txt.TextChanged += (_, _) =>
+        {
+            if (internalSuppress || !txt.IsHandleCreated || (shouldIgnore != null && shouldIgnore()))
+                return;
+
+            timer.Stop();
+            timer.Start();
+        };
+
+        txt.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                timer.Stop();
+                if (!e.SuppressKeyPress && !e.Handled)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    onSearchTriggered();
+                }
+            }
+            else if (e.KeyCode == Keys.Escape && !string.IsNullOrEmpty(txt.Text))
+            {
+                timer.Stop();
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                internalSuppress = true;
+                try
+                {
+                    txt.Clear();
+                }
+                finally
+                {
+                    internalSuppress = false;
+                }
+                onSearchTriggered();
+            }
+        };
+
+        txt.Disposed += (_, _) =>
+        {
+            timer.Stop();
+            timer.Dispose();
+        };
+    }
+
     // =========================================================================
     // TÌM KIẾM TỨC THỜI (INSTANT SEARCH) CHO COMBOBOX DỮ LIỆU LỚN (>100+ DÒNG)
     // Gõ đến đâu lọc gợi ý đến đấy (hỗ trợ đa từ khóa & bỏ dấu Tiếng Việt)

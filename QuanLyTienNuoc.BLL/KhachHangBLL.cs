@@ -27,7 +27,24 @@ public class KhachHangBLL
         string? nhomDoiTuong = null,
         bool? trangThai = null)
     {
-        return _khachHangDal.LayDanhSach(tuKhoa, maTuyen, nhomDoiTuong, trangThai);
+        List<KhachHangDTO> ds = _khachHangDal.LayDanhSach(tuKhoa: null, maTuyen, nhomDoiTuong, trangThai);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(k => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                k.MaKH,
+                k.HoTen,
+                k.DiaChi,
+                k.SoDienThoai,
+                k.CCCD_MST,
+                k.MaTuyen,
+                k.TenTuyen,
+                k.SoSeriDongHoDangDung,
+                k.TenNhomDoiTuong,
+                k.TenTrangThai))
+            .ToList();
     }
 
     public KhachHangDTO? LayTheoMa(string maKH) => _khachHangDal.LayTheoMa(maKH);

@@ -15,7 +15,19 @@ public class DongHoNuocBLL
 
     public List<DongHoNuocDTO> LayDanhSach(string? tuKhoa = null, string? maKH = null, string? trangThai = null)
     {
-        return _dongHoDal.LayDanhSach(tuKhoa, maKH, trangThai);
+        List<DongHoNuocDTO> ds = _dongHoDal.LayDanhSach(tuKhoa: null, maKH, trangThai);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(d => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                d.MaDongHo.ToString(),
+                d.SoSeri,
+                d.MaKH,
+                d.TenKhachHang,
+                d.TenTrangThai))
+            .ToList();
     }
 
     /// <summary>

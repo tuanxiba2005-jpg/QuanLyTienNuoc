@@ -188,7 +188,23 @@ public class ChiSoNuocBLL
         if (string.IsNullOrWhiteSpace(maKy))
             return new List<ChiSoNuocDTO>();
 
-        return _chiSoDal.LayDanhSachChiSo(maKy, maTuyen, trangThaiDuyet, chiXemBatThuong, tuKhoa);
+        List<ChiSoNuocDTO> ds = _chiSoDal.LayDanhSachChiSo(maKy, maTuyen, trangThaiDuyet, chiXemBatThuong, tuKhoa: null);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(c => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                c.MaKH,
+                c.TenKhachHang,
+                c.DiaChi,
+                c.SoSeri,
+                c.MaTuyen,
+                c.TenTuyen,
+                c.TenTinhTrangDongHo,
+                c.TenTrangThaiDuyet,
+                c.GhiChu))
+            .ToList();
     }
 
     public (List<ChiSoNuocDTO> LichSu3Ky, int SanLuongBQ3Ky, LichSuThayDongHoDTO? PhieuThayDongHo)

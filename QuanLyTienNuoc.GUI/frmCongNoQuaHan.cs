@@ -28,6 +28,7 @@ public partial class frmCongNoQuaHan : Form
         UiHelper.StyleButton(btnXuatExcel, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnInDanhSachNhacNo, UiHelper.DangerColor);
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTuKhoa, () => TaiDanhSachQuaHan(resetPage: true), () => _isBinding);
 
         CauHinhCotLuoi();
     }

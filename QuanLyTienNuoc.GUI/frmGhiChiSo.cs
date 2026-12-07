@@ -36,6 +36,11 @@ public partial class frmGhiChiSo : Form
         UiHelper.StyleButton(btnInSoGhi, Color.FromArgb(51, 65, 85));
         UiHelper.StyleButton(btnLuuToanTuyen, UiHelper.SuccessColor);
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(
+            txtTimNhanh,
+            () => NhayDenKhachHangKhopTuKhoa(chuyenVaoONhapSo: false),
+            () => _isBinding,
+            debounceMs: 220);
 
         CauHinhCotDataGridView();
     }
@@ -256,7 +261,72 @@ public partial class frmGhiChiSo : Form
         int tong = _danhSachDong.Count;
         int daGhi = _danhSachDong.Count(x => x.MaChiSo.HasValue || x.ChiSoMoi.HasValue);
         int daDuyet = _danhSachDong.Count(x => x.DaDuyet);
-        lblThongKe.Text = $"Tổng: {tong} KH | Đã nhập: {daGhi}/{tong} | Kế toán đã duyệt: {daDuyet}";
+        lblThongKe.Text = $"Tổng: {tong} KH | Đã nhập: {daGhi}/{tong} | Nghiệp vụ đã duyệt: {daDuyet}";
+    }
+
+    private void txtTimNhanh_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter)
+        {
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            NhayDenKhachHangKhopTuKhoa(chuyenVaoONhapSo: true);
+        }
+    }
+
+    /// <summary>
+    /// Định vị và nhảy thẳng tới dòng khách hàng khớp từ khóa không dấu trên tuyến hiện tại (không ẩn các hộ khác trên tuyến)
+    /// </summary>
+    private void NhayDenKhachHangKhopTuKhoa(bool chuyenVaoONhapSo)
+    {
+        string kw = txtTimNhanh.Text.Trim();
+        if (string.IsNullOrEmpty(kw) || dgvGhiSo.Rows.Count == 0)
+        {
+            txtTimNhanh.BackColor = Color.White;
+            return;
+        }
+
+        string[] tokens = VietnameseSearchHelper.SplitTokens(kw);
+        int startOffset = chuyenVaoONhapSo && dgvGhiSo.CurrentCell != null
+            ? (dgvGhiSo.CurrentCell.RowIndex + 1) % dgvGhiSo.Rows.Count
+            : 0;
+
+        int foundIdx = -1;
+        for (int step = 0; step < dgvGhiSo.Rows.Count; step++)
+        {
+            int idx = (startOffset + step) % dgvGhiSo.Rows.Count;
+            if (dgvGhiSo.Rows[idx].DataBoundItem is DongGhiChiSoDTO dong &&
+                VietnameseSearchHelper.MatchesAllTokens(
+                    tokens,
+                    dong.MaKH,
+                    dong.TenKhachHang,
+                    dong.DiaChi,
+                    dong.SoSeri))
+            {
+                foundIdx = idx;
+                break;
+            }
+        }
+
+        if (foundIdx < 0)
+        {
+            txtTimNhanh.BackColor = Color.FromArgb(254, 226, 226);
+            return;
+        }
+
+        txtTimNhanh.BackColor = Color.White;
+        int colChiSoMoi = dgvGhiSo.Columns["colChiSoMoi"]!.Index;
+        dgvGhiSo.CurrentCell = dgvGhiSo.Rows[foundIdx].Cells[colChiSoMoi];
+        dgvGhiSo.FirstDisplayedScrollingRowIndex = Math.Max(0, foundIdx - 2);
+
+        if (chuyenVaoONhapSo)
+        {
+            dgvGhiSo.Focus();
+            if (dgvGhiSo.Rows[foundIdx].DataBoundItem is DongGhiChiSoDTO target && !target.DaDuyet)
+            {
+                dgvGhiSo.BeginEdit(true);
+            }
+        }
     }
 
     /// <summary>
@@ -391,6 +461,12 @@ public partial class frmGhiChiSo : Form
         {
             e.SuppressKeyPress = true;
             btnLuuToanTuyen_Click(sender, EventArgs.Empty);
+        }
+        else if ((e.Control && e.KeyCode == Keys.F) || e.KeyCode == Keys.F3)
+        {
+            e.SuppressKeyPress = true;
+            txtTimNhanh.Focus();
+            txtTimNhanh.SelectAll();
         }
         else if (e.Control && e.KeyCode == Keys.P)
         {

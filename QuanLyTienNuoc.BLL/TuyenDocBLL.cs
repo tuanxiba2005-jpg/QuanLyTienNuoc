@@ -15,7 +15,19 @@ public class TuyenDocBLL
 
     public List<TuyenDocDTO> LayDanhSach(string? tuKhoa = null, int? maNVPhuTrach = null, bool? trangThai = null)
     {
-        return _tuyenDocDal.LayDanhSach(tuKhoa, maNVPhuTrach, trangThai);
+        List<TuyenDocDTO> ds = _tuyenDocDal.LayDanhSach(tuKhoa: null, maNVPhuTrach, trangThai);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(t => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                t.MaTuyen,
+                t.TenTuyen,
+                t.KhuVuc,
+                t.TenNVPhuTrach,
+                t.TenTrangThai))
+            .ToList();
     }
 
     public List<TuyenDocDTO> LayDanhSachTuyenDangHoatDong()

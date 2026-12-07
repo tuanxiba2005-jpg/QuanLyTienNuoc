@@ -60,7 +60,24 @@ public class NhatKyBLL
         if (tuNgay.HasValue && denNgay.HasValue && tuNgay.Value.Date > denNgay.Value.Date)
             throw new ArgumentException("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
 
-        return _nhatKyDal.TimKiemNhatKy(tuNgay, denNgay, hanhDong, bangTacDong, tuKhoa, topLimit);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        int fetchLimit = tokens.Length == 0 ? topLimit : Math.Max(topLimit, 2000);
+        List<NhatKyHeThongDTO> ds = _nhatKyDal.TimKiemNhatKy(tuNgay, denNgay, hanhDong, bangTacDong, tuKhoa: null, fetchLimit);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(l => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                l.MaLog.ToString(),
+                l.TenDangNhap,
+                l.HoTenNguoiDung,
+                l.VaiTro,
+                l.HanhDong,
+                l.BangTacDong,
+                l.MaBanGhi,
+                l.NoiDungChiTiet))
+            .Take(topLimit)
+            .ToList();
     }
 
     public List<string> LayDanhSachHanhDong() => _nhatKyDal.LayDanhSachHanhDong();

@@ -92,7 +92,22 @@ public class NguoiDungBLL
 
     public List<NguoiDungDTO> LayDanhSach(string? tuKhoa = null, string? vaiTro = null, bool? trangThai = null)
     {
-        return _nguoiDungDal.LayDanhSach(tuKhoa, vaiTro, trangThai);
+        List<NguoiDungDTO> ds = _nguoiDungDal.LayDanhSach(tuKhoa: null, vaiTro, trangThai);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(u => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                u.MaND.ToString(),
+                u.TenDangNhap,
+                u.HoTen,
+                u.SoDienThoai,
+                u.Email,
+                u.VaiTro,
+                u.TenVaiTro,
+                u.TenTrangThai))
+            .ToList();
     }
 
     public int ThemNguoiDung(NguoiDungDTO nd, string matKhauKhoiTao)

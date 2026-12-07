@@ -20,7 +20,22 @@ public class ThayDongHoBLL
 
     public List<LichSuThayDongHoDTO> LayDanhSachLichSu(string? tuKhoa = null, string? maKy = null)
     {
-        return _lichSuDal.LayDanhSach(tuKhoa, maKy);
+        List<LichSuThayDongHoDTO> ds = _lichSuDal.LayDanhSach(tuKhoa: null, maKy);
+        string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
+        if (tokens.Length == 0)
+            return ds;
+
+        return ds.Where(x => VietnameseSearchHelper.MatchesAllTokens(
+                tokens,
+                x.MaThay.ToString(),
+                x.MaKH,
+                x.TenKhachHang,
+                x.MaKy,
+                x.SoSeriCu,
+                x.SoSeriMoi,
+                x.LyDo,
+                x.TenNVThucHien))
+            .ToList();
     }
 
     public List<KyGhiChiSoDTO> LayDanhSachKyGhiChiSo(bool chiLayKyDangMo = false)

@@ -31,6 +31,7 @@ public partial class frmNguoiDung : Form
         UiHelper.StyleButton(btnKhoaMo, UiHelper.WarningColor);
         UiHelper.StyleButton(btnXuatExcel, Color.FromArgb(51, 65, 85));
         UiGridHelper.DisableMnemonicsRecursive(this);
+        UiGridHelper.AttachLiveSearch(txtTimKiem, () => TaiDanhSach(resetPage: true), () => _isBinding);
 
         CauHinhCotDataGridView();
         KhoiTaoComboBox();
