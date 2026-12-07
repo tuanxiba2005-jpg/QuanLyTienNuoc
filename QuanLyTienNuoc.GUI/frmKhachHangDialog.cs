@@ -103,9 +103,12 @@ public partial class frmKhachHangDialog : Form
             .Where(t => t.TrangThai || string.Equals(t.MaTuyen, _editingKH?.MaTuyen, StringComparison.OrdinalIgnoreCase))
             .Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}{(t.TrangThai ? "" : " [Ngừng HĐ]")}"))
             .ToList();
-        cboMaTuyen.DataSource = tuyenItems;
-        cboMaTuyen.ValueMember = nameof(SelectItem.Value);
-        cboMaTuyen.DisplayMember = nameof(SelectItem.Text);
+        UiGridHelper.BindSearchableComboBox(
+            cboMaTuyen,
+            tuyenItems,
+            nameof(SelectItem.Value),
+            nameof(SelectItem.Text),
+            _editingKH?.MaTuyen);
     }
 
     private void CapNhatTrangThaiO_SoHoDungChung()

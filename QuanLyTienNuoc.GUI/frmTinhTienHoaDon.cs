@@ -157,15 +157,19 @@ public partial class frmTinhTienHoaDon : Form
             {
                 dsKy.Add(new SelectItem(k.MaKy, k.MaKy));
             }
-            cboKy.DataSource = dsKy;
-            cboKy.ValueMember = nameof(SelectItem.Value);
-            cboKy.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboKy,
+                dsKy,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             var dsTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
             dsTuyen.AddRange(_tuyenBll.LayDanhSach().Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
-            cboTuyen.DataSource = dsTuyen;
-            cboTuyen.ValueMember = nameof(SelectItem.Value);
-            cboTuyen.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboTuyen,
+                dsTuyen,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             cboTrangThai.DataSource = new List<SelectItem>
             {
@@ -315,7 +319,7 @@ public partial class frmTinhTienHoaDon : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDanhSach();
     }
 

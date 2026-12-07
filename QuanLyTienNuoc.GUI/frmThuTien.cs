@@ -204,15 +204,19 @@ public partial class frmThuTien : Form
         {
             var dsKy = new List<SelectItem> { new("", "-- Tất cả kỳ --") };
             dsKy.AddRange(_kyBll.LayDanhSach().Select(k => new SelectItem(k.MaKy, k.MaKy)));
-            cboLocKy.DataSource = dsKy;
-            cboLocKy.ValueMember = nameof(SelectItem.Value);
-            cboLocKy.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocKy,
+                dsKy,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             var dsTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
             dsTuyen.AddRange(_tuyenBll.LayDanhSach().Select(t => new SelectItem(t.TenTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
-            cboLocTuyen.DataSource = dsTuyen;
-            cboLocTuyen.ValueMember = nameof(SelectItem.Value);
-            cboLocTuyen.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocTuyen,
+                dsTuyen,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
         }
         finally
         {
@@ -331,7 +335,7 @@ public partial class frmThuTien : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDanhSachCongNoVaPhieuThu();
     }
 

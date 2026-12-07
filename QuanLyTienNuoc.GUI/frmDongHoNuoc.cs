@@ -128,9 +128,11 @@ public partial class frmDongHoNuoc : Form
             List<KhachHangDTO> dsKH = _khachHangBll.LayDanhSach();
             var locKH = new List<SelectItem> { new("", "-- Tất cả khách hàng --") };
             locKH.AddRange(dsKH.Select(k => new SelectItem(k.MaKH, $"{k.MaKH} - {k.HoTen}")));
-            cboLocKH.DataSource = locKH;
-            cboLocKH.ValueMember = nameof(SelectItem.Value);
-            cboLocKH.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocKH,
+                locKH,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             cboLocTrangThai.DataSource = new List<SelectItem>
             {
@@ -266,7 +268,7 @@ public partial class frmDongHoNuoc : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDanhSach(resetPage: true);
     }
 

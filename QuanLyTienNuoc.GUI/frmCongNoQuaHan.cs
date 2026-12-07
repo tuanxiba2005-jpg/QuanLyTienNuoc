@@ -129,9 +129,11 @@ public partial class frmCongNoQuaHan : Form
         _isBinding = true;
         var dsTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
         dsTuyen.AddRange(_tuyenBll.LayDanhSach().Select(t => new SelectItem(t.TenTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
-        cboTuyen.DataSource = dsTuyen;
-        cboTuyen.ValueMember = nameof(SelectItem.Value);
-        cboTuyen.DisplayMember = nameof(SelectItem.Text);
+        UiGridHelper.BindSearchableComboBox(
+            cboTuyen,
+            dsTuyen,
+            nameof(SelectItem.Value),
+            nameof(SelectItem.Text));
         _isBinding = false;
 
         TaiDanhSachQuaHan();
@@ -246,7 +248,7 @@ public partial class frmCongNoQuaHan : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDanhSachQuaHan();
     }
 

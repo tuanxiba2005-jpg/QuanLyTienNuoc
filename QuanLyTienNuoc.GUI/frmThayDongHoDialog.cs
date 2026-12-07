@@ -53,16 +53,23 @@ public partial class frmThayDongHoDialog : Form
             var dsKyMo = _thayDongHoBll.LayDanhSachKyGhiChiSo(chiLayKyDangMo: true)
                 .Select(k => new SelectItem(k.MaKy, $"{k.MaKy} (Đang mở)"))
                 .ToList();
-            cboKyGhiChiSo.DataSource = dsKyMo;
-            cboKyGhiChiSo.ValueMember = nameof(SelectItem.Value);
-            cboKyGhiChiSo.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboKyGhiChiSo,
+                dsKyMo,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
-            var dsKH = _khachHangBll.LayDanhSach(trangThai: true)
-                .Select(k => new SelectItem(k.MaKH, $"{k.MaKH} - {k.HoTen}"))
+            var dsKH = _thayDongHoBll.LayDanhSachKhachHangCoDongHoDeThay()
+                .Select(x => new SelectItem(
+                    x.KhachHang.MaKH,
+                    $"{x.KhachHang.MaKH} - {x.KhachHang.HoTen} ({x.KhachHang.MaTuyen} • ĐH: {x.DongHoHienTai.SoSeri} - {x.DongHoHienTai.TenTrangThai})"))
                 .ToList();
-            cboKhachHang.DataSource = dsKH;
-            cboKhachHang.ValueMember = nameof(SelectItem.Value);
-            cboKhachHang.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboKhachHang,
+                dsKH,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text),
+                _preselectedMaKH);
         }
         finally
         {
@@ -108,7 +115,7 @@ public partial class frmThayDongHoDialog : Form
 
     private void cboKhachHang_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        if (!_isBinding)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender))
             NapThongTinDongHoCuTheoKH();
     }
 

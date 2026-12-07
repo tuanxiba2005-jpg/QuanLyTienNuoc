@@ -163,18 +163,22 @@ public partial class frmDoiSoatThuNgan : Form
         {
             var dsKy = new List<SelectItem> { new("", "-- Tất cả kỳ --") };
             dsKy.AddRange(_kyBll.LayDanhSach().Select(k => new SelectItem(k.MaKy, k.MaKy)));
-            cboLocKy.DataSource = dsKy;
-            cboLocKy.ValueMember = nameof(SelectItem.Value);
-            cboLocKy.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocKy,
+                dsKy,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             var dsThuNgan = new List<SelectItem> { new("0", "-- Tất cả Thu ngân --") };
             foreach (var tn in _thanhToanBll.LayDanhSachThuNgan())
             {
                 dsThuNgan.Add(new SelectItem(tn.MaND.ToString(), $"{tn.HoTen} ({tn.TenDangNhap})"));
             }
-            cboLocThuNgan.DataSource = dsThuNgan;
-            cboLocThuNgan.ValueMember = nameof(SelectItem.Value);
-            cboLocThuNgan.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocThuNgan,
+                dsThuNgan,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             cboLocHinhThuc.DataSource = new List<SelectItem>
             {
@@ -267,7 +271,7 @@ public partial class frmDoiSoatThuNgan : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDuLieuSoQuy(resetPage: true);
     }
 

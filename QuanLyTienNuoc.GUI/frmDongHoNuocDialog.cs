@@ -111,6 +111,12 @@ public partial class frmDongHoNuocDialog : Form
                     k.MaKH,
                     $"{k.MaKH} - {k.HoTen} ({k.MaTuyen} • {k.DiaChi}) [Chờ lắp ĐH]"))
                 .ToList();
+
+            UiGridHelper.BindSearchableComboBox(
+                cboKhachHang,
+                khItems,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
         }
         else
         {
@@ -119,11 +125,12 @@ public partial class frmDongHoNuocDialog : Form
                 .Where(k => string.Equals(k.MaKH, _editingDH.MaKH, StringComparison.OrdinalIgnoreCase))
                 .Select(k => new SelectItem(k.MaKH, $"{k.MaKH} - {k.HoTen} ({k.MaTuyen})"))
                 .ToList();
-        }
 
-        cboKhachHang.DataSource = khItems;
-        cboKhachHang.ValueMember = nameof(SelectItem.Value);
-        cboKhachHang.DisplayMember = nameof(SelectItem.Text);
+            cboKhachHang.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboKhachHang.DataSource = khItems;
+            cboKhachHang.ValueMember = nameof(SelectItem.Value);
+            cboKhachHang.DisplayMember = nameof(SelectItem.Text);
+        }
     }
 
     private void btnLuu_Click(object? sender, EventArgs e)

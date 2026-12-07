@@ -159,9 +159,11 @@ public partial class frmThayDongHo : Form
             var dsTatCaKy = new List<SelectItem> { new("", "-- Tất cả kỳ --") };
             dsTatCaKy.AddRange(_thayDongHoBll.LayDanhSachKyGhiChiSo(chiLayKyDangMo: false)
                 .Select(k => new SelectItem(k.MaKy, k.MaKy)));
-            cboLocKy.DataSource = dsTatCaKy;
-            cboLocKy.ValueMember = nameof(SelectItem.Value);
-            cboLocKy.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocKy,
+                dsTatCaKy,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
         }
         finally
         {
@@ -219,7 +221,7 @@ public partial class frmThayDongHo : Form
 
     private void cboLocKy_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiLichSuThayDongHo(resetPage: true);
     }
 

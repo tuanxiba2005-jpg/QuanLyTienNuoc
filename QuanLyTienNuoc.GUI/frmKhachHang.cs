@@ -142,9 +142,11 @@ public partial class frmKhachHang : Form
             List<TuyenDocDTO> dsTuyen = _tuyenDocBll.LayDanhSach();
             var locTuyen = new List<SelectItem> { new("", "-- Tất cả khu vực --") };
             locTuyen.AddRange(dsTuyen.Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}")));
-            cboLocTuyen.DataSource = locTuyen;
-            cboLocTuyen.ValueMember = nameof(SelectItem.Value);
-            cboLocTuyen.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocTuyen,
+                locTuyen,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             cboLocTrangThai.DataSource = new List<SelectItem>
             {
@@ -267,7 +269,7 @@ public partial class frmKhachHang : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDanhSach(resetPage: true);
     }
 

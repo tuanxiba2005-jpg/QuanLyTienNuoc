@@ -173,9 +173,11 @@ public partial class frmBaoCaoThongKe : Form
             {
                 dsKy.Add(new SelectItem(ky.MaKy, $"Kỳ {ky.MaKy}"));
             }
-            cboKy.DataSource = dsKy;
-            cboKy.ValueMember = nameof(SelectItem.Value);
-            cboKy.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboKy,
+                dsKy,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
         }
         finally
         {
@@ -377,7 +379,7 @@ public partial class frmBaoCaoThongKe : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDuLieuBaoCao();
     }
 

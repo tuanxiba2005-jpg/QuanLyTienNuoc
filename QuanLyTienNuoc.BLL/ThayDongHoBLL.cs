@@ -28,6 +28,34 @@ public class ThayDongHoBLL
         return _lichSuDal.LayDanhSachKyGhiChiSo(chiLayKyDangMo);
     }
 
+    /// <summary>
+    /// Chỉ lấy danh sách khách hàng đang hoạt động và ĐÃ CÓ đồng hồ hiện hữu (DangDung hoặc Hong) cần thay thế,
+    /// ưu tiên các đồng hồ đang ở trạng thái Bị hỏng lên đầu danh sách.
+    /// </summary>
+    public List<(KhachHangDTO KhachHang, DongHoNuocDTO DongHoHienTai)> LayDanhSachKhachHangCoDongHoDeThay()
+    {
+        List<KhachHangDTO> dsKH = _khachHangDal.LayDanhSach(trangThai: true);
+        List<DongHoNuocDTO> dsDongHo = _dongHoDal.LayDanhSach();
+
+        Dictionary<string, DongHoNuocDTO> mapDongHoHienHuu = dsDongHo
+            .Where(d => d.TrangThai == AppConstants.TrangThaiDongHo.DangDung
+                     || d.TrangThai == AppConstants.TrangThaiDongHo.Hong)
+            .GroupBy(d => d.MaKH, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(x => x.TrangThai == AppConstants.TrangThaiDongHo.Hong)
+                      .ThenByDescending(x => x.MaDongHo)
+                      .First(),
+                StringComparer.OrdinalIgnoreCase);
+
+        return dsKH
+            .Where(k => mapDongHoHienHuu.ContainsKey(k.MaKH))
+            .Select(k => (KhachHang: k, DongHoHienTai: mapDongHoHienHuu[k.MaKH]))
+            .OrderByDescending(x => x.DongHoHienTai.TrangThai == AppConstants.TrangThaiDongHo.Hong)
+            .ThenBy(x => x.KhachHang.MaKH)
+            .ToList();
+    }
+
     public (DongHoNuocDTO? DongHoHienTai, int ChiSoGanNhat) LayDongHoHienTaiVaChiSo(string maKH)
     {
         if (string.IsNullOrWhiteSpace(maKH))

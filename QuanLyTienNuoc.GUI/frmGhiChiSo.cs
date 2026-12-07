@@ -193,16 +193,20 @@ public partial class frmGhiChiSo : Form
             var dsKyMo = _kyBll.LayDanhSach(chiLayKyDangMo: true)
                 .Select(k => new SelectItem(k.MaKy, k.MaKy))
                 .ToList();
-            cboKyDangMo.DataSource = dsKyMo;
-            cboKyDangMo.ValueMember = nameof(SelectItem.Value);
-            cboKyDangMo.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboKyDangMo,
+                dsKyMo,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
 
             var dsTuyen = _chiSoBll.LayTuyenDocTheoQuyenNguoiDung()
                 .Select(t => new SelectItem(t.MaTuyen, $"{t.MaTuyen} - {t.TenTuyen}"))
                 .ToList();
-            cboTuyenPhanCong.DataSource = dsTuyen;
-            cboTuyenPhanCong.ValueMember = nameof(SelectItem.Value);
-            cboTuyenPhanCong.DisplayMember = nameof(SelectItem.Text);
+            UiGridHelper.BindSearchableComboBox(
+                cboTuyenPhanCong,
+                dsTuyen,
+                nameof(SelectItem.Value),
+                nameof(SelectItem.Text));
         }
         finally
         {
@@ -370,7 +374,7 @@ public partial class frmGhiChiSo : Form
 
     private void BoLoc_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiBangGhiSo();
     }
 

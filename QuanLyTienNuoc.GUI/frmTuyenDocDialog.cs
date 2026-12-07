@@ -77,9 +77,12 @@ public partial class frmTuyenDocDialog : Form
             }
         }
 
-        cboNVPhuTrach.DataSource = nvItems;
-        cboNVPhuTrach.ValueMember = nameof(NhanVienItem.MaND);
-        cboNVPhuTrach.DisplayMember = nameof(NhanVienItem.DisplayText);
+        UiGridHelper.BindSearchableComboBox(
+            cboNVPhuTrach,
+            nvItems,
+            nameof(NhanVienItem.MaND),
+            nameof(NhanVienItem.DisplayText),
+            _editingTuyen?.MaNVPhuTrach ?? 0);
     }
 
     private void btnLuu_Click(object? sender, EventArgs e)

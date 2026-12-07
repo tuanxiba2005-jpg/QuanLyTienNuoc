@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace QuanLyTienNuoc.GUI;
@@ -458,5 +460,380 @@ public static class UiGridHelper
         int maxClientHeight = workingArea.Height - 72;
 
         dialog.ClientSize = new Size(dialog.ClientSize.Width, Math.Min(totalClientHeight, maxClientHeight));
+    }
+
+    // =========================================================================
+    // TÌM KIẾM TỨC THỜI (INSTANT SEARCH) CHO COMBOBOX DỮ LIỆU LỚN (>100+ DÒNG)
+    // Gõ đến đâu lọc gợi ý đến đấy (hỗ trợ đa từ khóa & bỏ dấu Tiếng Việt)
+    // =========================================================================
+
+    private interface ISearchComboController
+    {
+        bool IsSuppressingChange { get; }
+        void Detach();
+    }
+
+    private static readonly ConditionalWeakTable<ComboBox, ISearchComboController> _searchComboControllers = new();
+
+    /// <summary>
+    /// Kiểm tra xem ComboBox có đang trong quá trình gõ lọc tạm thời hay không
+    /// (để các sự kiện SelectedIndexChanged trên Form không chạy truy vấn thừa khi đang gõ dở).
+    /// </summary>
+    public static bool ShouldIgnoreComboChange(object? sender)
+    {
+        return sender is ComboBox cbo
+            && _searchComboControllers.TryGetValue(cbo, out ISearchComboController? ctrl)
+            && ctrl.IsSuppressingChange;
+    }
+
+    /// <summary>
+    /// Gắn nguồn dữ liệu kèm tính năng tìm kiếm tức thời (gõ đến đâu lọc gợi ý đến đấy, không phân biệt hoa thường &amp; dấu Tiếng Việt).
+    /// Tự động khôi phục giá trị hợp lệ khi rời ô nếu người dùng gõ dở dang không khớp mục nào.
+    /// </summary>
+    public static void BindSearchableComboBox<T>(
+        ComboBox cbo,
+        IReadOnlyList<T> items,
+        string valueMember,
+        string displayMember,
+        object? selectedValue = null) where T : class
+    {
+        if (_searchComboControllers.TryGetValue(cbo, out ISearchComboController? existing))
+        {
+            existing.Detach();
+            _searchComboControllers.Remove(cbo);
+        }
+
+        cbo.AutoCompleteMode = AutoCompleteMode.None;
+        cbo.AutoCompleteSource = AutoCompleteSource.None;
+        cbo.DropDownStyle = ComboBoxStyle.DropDown;
+        cbo.IntegralHeight = false;
+        cbo.MaxDropDownItems = 12;
+
+        var controller = new SearchComboController<T>(cbo, items, valueMember, displayMember, selectedValue);
+        _searchComboControllers.Add(cbo, controller);
+    }
+
+    public static string NormalizeVietnamese(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+
+        string decomposed = input.Trim().Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(decomposed.Length);
+        foreach (char ch in decomposed)
+        {
+            UnicodeCategory cat = CharUnicodeInfo.GetUnicodeCategory(ch);
+            if (cat != UnicodeCategory.NonSpacingMark)
+            {
+                char mapped = ch switch
+                {
+                    'đ' or 'Đ' => 'd',
+                    _ => char.ToLowerInvariant(ch)
+                };
+                sb.Append(mapped);
+            }
+        }
+        return sb.ToString().Normalize(NormalizationForm.FormC);
+    }
+
+    private sealed class SearchComboController<T> : ISearchComboController where T : class
+    {
+        private sealed record IndexedEntry(T Item, object? Value, string Display, string NormalizedDisplay);
+
+        private readonly ComboBox _cbo;
+        private readonly string _valueMember;
+        private readonly string _displayMember;
+        private readonly List<T> _allRawItems;
+        private readonly List<IndexedEntry> _indexedItems;
+
+        private T? _lastCommittedItem;
+        private int _currentBoundCount;
+        private bool _isInternalUpdating;
+        private bool _isUncommittedTyping;
+        private bool _isFilteringDropdown;
+        private bool _selectAllOnMouseUp;
+
+        public bool IsSuppressingChange => _isInternalUpdating || _isUncommittedTyping;
+
+        public SearchComboController(
+            ComboBox cbo,
+            IReadOnlyList<T> items,
+            string valueMember,
+            string displayMember,
+            object? selectedValue)
+        {
+            _cbo = cbo;
+            _valueMember = valueMember;
+            _displayMember = displayMember;
+            _allRawItems = items?.ToList() ?? new List<T>();
+
+            PropertyInfo? valProp = typeof(T).GetProperty(valueMember, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+            PropertyInfo? dispProp = typeof(T).GetProperty(displayMember, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+
+            _indexedItems = _allRawItems.Select(item =>
+            {
+                object? val = valProp?.GetValue(item);
+                string disp = dispProp?.GetValue(item)?.ToString() ?? item.ToString() ?? string.Empty;
+                return new IndexedEntry(item, val, disp, NormalizeVietnamese(disp));
+            }).ToList();
+
+            _isInternalUpdating = true;
+            try
+            {
+                BindList(_allRawItems);
+                if (selectedValue != null)
+                {
+                    IndexedEntry? match = _indexedItems.FirstOrDefault(x => ValuesEqual(x.Value, selectedValue));
+                    if (match != null)
+                        _cbo.SelectedItem = match.Item;
+                }
+                else if (_allRawItems.Count > 0)
+                {
+                    _cbo.SelectedIndex = 0;
+                }
+
+                _lastCommittedItem = _cbo.SelectedItem as T;
+            }
+            finally
+            {
+                _isInternalUpdating = false;
+            }
+
+            _cbo.TextUpdate += OnTextUpdate;
+            _cbo.SelectionChangeCommitted += OnSelectionChangeCommitted;
+            _cbo.SelectedIndexChanged += OnSelectedIndexChanged;
+            _cbo.KeyDown += OnKeyDown;
+            _cbo.Leave += OnLeave;
+            _cbo.DropDown += OnDropDown;
+            _cbo.Enter += OnEnter;
+            _cbo.MouseUp += OnMouseUp;
+        }
+
+        public void Detach()
+        {
+            _cbo.TextUpdate -= OnTextUpdate;
+            _cbo.SelectionChangeCommitted -= OnSelectionChangeCommitted;
+            _cbo.SelectedIndexChanged -= OnSelectedIndexChanged;
+            _cbo.KeyDown -= OnKeyDown;
+            _cbo.Leave -= OnLeave;
+            _cbo.DropDown -= OnDropDown;
+            _cbo.Enter -= OnEnter;
+            _cbo.MouseUp -= OnMouseUp;
+        }
+
+        private void BindList(List<T> source)
+        {
+            _cbo.DisplayMember = _displayMember;
+            _cbo.ValueMember = _valueMember;
+            _cbo.DataSource = source;
+            _currentBoundCount = source.Count;
+        }
+
+        private static bool ValuesEqual(object? a, object? b)
+        {
+            if (Equals(a, b)) return true;
+            if (a == null || b == null) return false;
+            return string.Equals(a.ToString(), b.ToString(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void OnEnter(object? sender, EventArgs e)
+        {
+            _selectAllOnMouseUp = true;
+        }
+
+        private void OnMouseUp(object? sender, MouseEventArgs e)
+        {
+            // Cho phép click 1 lần vào vùng chữ của ComboBox sẽ bôi đen toàn bộ để gõ tìm mới ngay lập tức,
+            // nhưng không can thiệp khi người dùng bấm nút mũi tên xổ xuống ở cạnh phải.
+            if (_selectAllOnMouseUp)
+            {
+                _selectAllOnMouseUp = false;
+                int arrowButtonWidth = SystemInformation.VerticalScrollBarWidth + 4;
+                if (e.X < _cbo.Width - arrowButtonWidth && !_cbo.DroppedDown && _cbo.SelectionLength == 0)
+                {
+                    _cbo.SelectAll();
+                }
+            }
+        }
+
+        private void OnDropDown(object? sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.Default;
+            if (!_isFilteringDropdown && !_isUncommittedTyping && _currentBoundCount != _allRawItems.Count)
+            {
+                _isInternalUpdating = true;
+                try
+                {
+                    BindList(_allRawItems);
+                    if (_lastCommittedItem != null)
+                        _cbo.SelectedItem = _lastCommittedItem;
+                }
+                finally
+                {
+                    _isInternalUpdating = false;
+                }
+            }
+        }
+
+        private void OnSelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (!_isInternalUpdating && !_isUncommittedTyping && _cbo.SelectedItem is T cur)
+            {
+                _lastCommittedItem = cur;
+            }
+        }
+
+        private void OnTextUpdate(object? sender, EventArgs e)
+        {
+            if (_isInternalUpdating)
+                return;
+
+            string typed = _cbo.Text ?? string.Empty;
+            int caret = _cbo.SelectionStart;
+
+            string normQuery = NormalizeVietnamese(typed);
+            string[] tokens = normQuery.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            List<T> matched = tokens.Length == 0
+                ? _allRawItems.ToList()
+                : _indexedItems
+                    .Where(x => tokens.All(tok => x.NormalizedDisplay.Contains(tok, StringComparison.Ordinal)))
+                    .Select(x => x.Item)
+                    .ToList();
+
+            _isInternalUpdating = true;
+            _isUncommittedTyping = true;
+            try
+            {
+                if (matched.Count == 0)
+                {
+                    if (_cbo.DroppedDown)
+                        _cbo.DroppedDown = false;
+                    _cbo.SelectedIndex = -1;
+                    _cbo.Text = typed;
+                    _cbo.SelectionStart = Math.Clamp(caret, 0, typed.Length);
+                    _cbo.SelectionLength = 0;
+                }
+                else
+                {
+                    _isFilteringDropdown = true;
+                    BindList(matched);
+                    if (!_cbo.DroppedDown && _cbo.IsHandleCreated && _cbo.Visible)
+                    {
+                        _cbo.DroppedDown = true;
+                    }
+                    Cursor.Current = Cursors.Default;
+                    _cbo.SelectedIndex = -1;
+                    _cbo.Text = typed;
+                    _cbo.SelectionStart = Math.Clamp(caret, 0, typed.Length);
+                    _cbo.SelectionLength = 0;
+                }
+            }
+            finally
+            {
+                _isFilteringDropdown = false;
+                _isInternalUpdating = false;
+            }
+        }
+
+        private void OnSelectionChangeCommitted(object? sender, EventArgs e)
+        {
+            if (_isInternalUpdating)
+                return;
+
+            if (_cbo.SelectedItem is T picked)
+            {
+                bool wasTypingOrFiltered = _isUncommittedTyping || _currentBoundCount != _allRawItems.Count;
+                if (wasTypingOrFiltered)
+                {
+                    CommitSelection(picked);
+                }
+                else
+                {
+                    _lastCommittedItem = picked;
+                }
+            }
+        }
+
+        private void OnKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter && (_isUncommittedTyping || _cbo.DroppedDown))
+            {
+                T? chosen = (_cbo.SelectedItem as T) ?? ResolveBestMatchFromText(_cbo.Text);
+                if (chosen != null)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    if (_cbo.DroppedDown)
+                        _cbo.DroppedDown = false;
+                    CommitSelection(chosen);
+                }
+            }
+            else if (e.KeyCode == Keys.Escape && _isUncommittedTyping)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                if (_cbo.DroppedDown)
+                    _cbo.DroppedDown = false;
+                CommitSelection(_lastCommittedItem ?? _allRawItems.FirstOrDefault());
+            }
+        }
+
+        private void OnLeave(object? sender, EventArgs e)
+        {
+            _selectAllOnMouseUp = false;
+            if (_isUncommittedTyping || _cbo.SelectedIndex < 0 || _currentBoundCount != _allRawItems.Count)
+            {
+                T? chosen = (_cbo.SelectedItem as T)
+                    ?? ResolveBestMatchFromText(_cbo.Text)
+                    ?? _lastCommittedItem
+                    ?? _allRawItems.FirstOrDefault();
+
+                CommitSelection(chosen);
+            }
+        }
+
+        private T? ResolveBestMatchFromText(string? rawText)
+        {
+            string norm = NormalizeVietnamese(rawText);
+            if (string.IsNullOrEmpty(norm))
+                return _lastCommittedItem ?? _allRawItems.FirstOrDefault();
+
+            IndexedEntry? exact = _indexedItems.FirstOrDefault(x => string.Equals(x.NormalizedDisplay, norm, StringComparison.Ordinal));
+            if (exact != null)
+                return exact.Item;
+
+            string[] tokens = norm.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            IndexedEntry? firstMatch = _indexedItems.FirstOrDefault(x =>
+                tokens.All(tok => x.NormalizedDisplay.Contains(tok, StringComparison.Ordinal)));
+
+            return firstMatch?.Item;
+        }
+
+        private void CommitSelection(T? target)
+        {
+            _isInternalUpdating = true;
+            try
+            {
+                if (_currentBoundCount != _allRawItems.Count)
+                {
+                    BindList(_allRawItems);
+                }
+                _cbo.SelectedIndex = -1;
+            }
+            finally
+            {
+                _isInternalUpdating = false;
+                _isUncommittedTyping = false;
+            }
+
+            if (target != null)
+            {
+                _lastCommittedItem = target;
+                _cbo.SelectedItem = target;
+                _cbo.SelectionStart = _cbo.Text.Length;
+                _cbo.SelectionLength = 0;
+            }
+        }
     }
 }

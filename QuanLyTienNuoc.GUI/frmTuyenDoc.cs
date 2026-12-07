@@ -104,9 +104,11 @@ public partial class frmTuyenDoc : Form
             {
                 nvFilterList.Add(new NhanVienItem(nv.MaND, $"{nv.HoTen} ({nv.TenDangNhap})"));
             }
-            cboLocNV.DataSource = nvFilterList;
-            cboLocNV.ValueMember = nameof(NhanVienItem.MaND);
-            cboLocNV.DisplayMember = nameof(NhanVienItem.DisplayText);
+            UiGridHelper.BindSearchableComboBox(
+                cboLocNV,
+                nvFilterList,
+                nameof(NhanVienItem.MaND),
+                nameof(NhanVienItem.DisplayText));
 
             cboLocTrangThai.DataSource = new List<StatusItem>
             {
@@ -221,7 +223,7 @@ public partial class frmTuyenDoc : Form
 
     private void Filter_Changed(object? sender, EventArgs e)
     {
-        if (!_isBinding && IsHandleCreated)
+        if (!_isBinding && !UiGridHelper.ShouldIgnoreComboChange(sender) && IsHandleCreated)
             TaiDanhSach(resetPage: true);
     }
 
