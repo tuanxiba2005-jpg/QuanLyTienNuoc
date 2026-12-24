@@ -67,7 +67,14 @@ public partial class frmNguoiDungDialog : Form
             txtTenDangNhap.ReadOnly = true;
             txtTenDangNhap.BackColor = Color.FromArgb(226, 232, 240);
 
-            pnlInitPassword.Visible = false;
+            pnlInitPassword.Visible = true;
+            lblMatKhauKhoiTao.Text = "Mật khẩu hiện tại của tài khoản (Admin tra cứu)";
+            txtMatKhauKhoiTao.ReadOnly = true;
+            txtMatKhauKhoiTao.BackColor = Color.FromArgb(241, 245, 249);
+            txtMatKhauKhoiTao.Text = _nguoiDungBll.LayMatKhauHienThiChoAdmin(_editingUser);
+            txtMatKhauKhoiTao.PasswordChar = '●';
+            chkHienMatKhau.Text = "👁 Hiển thị mật khẩu hiện tại";
+            chkHienMatKhau.Checked = false;
             grpResetPassword.Visible = true;
 
             txtHoTen.Text = _editingUser.HoTen;
@@ -154,8 +161,11 @@ public partial class frmNguoiDungDialog : Form
         try
         {
             _nguoiDungBll.DatLaiMatKhau(_editingUser.MaND, matKhauMoi);
+            _editingUser.MatKhauHash = SecurityHelper.HashPasswordSHA256(matKhauMoi);
+            _editingUser.MatKhauGoc = matKhauMoi;
+            txtMatKhauKhoiTao.Text = matKhauMoi;
             txtMatKhauReset.Clear();
-            UiHelper.ShowInfo($"Đã đặt lại mật khẩu cho tài khoản '{_editingUser.TenDangNhap}' thành công (mã hóa SHA-256)!");
+            UiHelper.ShowInfo($"Đã đặt lại mật khẩu cho tài khoản '{_editingUser.TenDangNhap}' thành công!");
         }
         catch (Exception ex)
         {

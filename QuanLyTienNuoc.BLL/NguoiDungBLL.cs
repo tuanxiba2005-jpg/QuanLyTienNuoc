@@ -36,6 +36,20 @@ public class NguoiDungBLL
         if (!user.TrangThai)
             throw new UnauthorizedAccessException("Tài khoản này đã bị khóa. Vui lòng liên hệ Quản trị viên.");
 
+        if (SecurityHelper.CanUpgradeHashFormat(user.MatKhauHash))
+        {
+            try
+            {
+                string upgradedHash = SecurityHelper.HashPasswordSHA256(matKhau);
+                if (_nguoiDungDal.DoiMatKhau(user.MaND, upgradedHash))
+                    user.MatKhauHash = upgradedHash;
+            }
+            catch
+            {
+                // Bỏ qua nếu nâng cấp định dạng mã hóa phụ gặp lỗi
+            }
+        }
+
         UserSession.SetUser(user);
 
         try
@@ -93,6 +107,14 @@ public class NguoiDungBLL
     public List<NguoiDungDTO> LayDanhSach(string? tuKhoa = null, string? vaiTro = null, bool? trangThai = null)
     {
         List<NguoiDungDTO> ds = _nguoiDungDal.LayDanhSach(tuKhoa: null, vaiTro, trangThai);
+        if (UserSession.IsAdmin)
+        {
+            foreach (NguoiDungDTO u in ds)
+            {
+                u.MatKhauGoc = SecurityHelper.GiaiMaMatKhauChoAdmin(u.MatKhauHash);
+            }
+        }
+
         string[] tokens = VietnameseSearchHelper.SplitTokens(tuKhoa);
         if (tokens.Length == 0)
             return ds;
@@ -108,6 +130,14 @@ public class NguoiDungBLL
                 u.TenVaiTro,
                 u.TenTrangThai))
             .ToList();
+    }
+
+    public string LayMatKhauHienThiChoAdmin(NguoiDungDTO nd)
+    {
+        if (!UserSession.IsAdmin)
+            throw new UnauthorizedAccessException("Chỉ Quản trị viên (Admin) mới có quyền xem mật khẩu tài khoản.");
+
+        return SecurityHelper.GiaiMaMatKhauChoAdmin(nd.MatKhauHash);
     }
 
     public int ThemNguoiDung(NguoiDungDTO nd, string matKhauKhoiTao)

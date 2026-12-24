@@ -84,11 +84,21 @@ internal static class Program
                 !VietnameseSearchHelper.Matches("binh t01", "KH0002", "Trần Thị Bình (Nhà trọ)", "T02");
             sb.AppendLine($"KIỂM THỬ SMART SEARCH KHÔNG DẤU & ĐA TỪ KHÓA: {(searchPassed ? "PASS (100%)" : "FAIL")}");
 
+            string legacy123456 = SecurityHelper.ComputePureSha256Hex("123456");
+            string newVaultHash = SecurityHelper.HashPasswordSHA256("MatKhauMoi@2026");
+            bool securityPassed =
+                SecurityHelper.VerifyPassword("123456", legacy123456) &&
+                SecurityHelper.GiaiMaMatKhauChoAdmin(legacy123456) == "123456" &&
+                SecurityHelper.VerifyPassword("MatKhauMoi@2026", newVaultHash) &&
+                !SecurityHelper.VerifyPassword("SaiMatKhau", newVaultHash) &&
+                SecurityHelper.GiaiMaMatKhauChoAdmin(newVaultHash) == "MatKhauMoi@2026";
+            sb.AppendLine($"KIỂM THỬ BẢO MẬT SHA-256 + AES-256 TRA CỨU ADMIN: {(securityPassed ? "PASS (100%)" : "FAIL")}");
+
             if (args.Length >= 2 && !string.IsNullOrWhiteSpace(args[1]))
             {
                 File.WriteAllText(args[1], sb.ToString(), Encoding.UTF8);
             }
-            return (bllPassed && designerPassed && searchPassed) ? 0 : 1;
+            return (bllPassed && designerPassed && searchPassed && securityPassed) ? 0 : 1;
         }
 
         ApplicationConfiguration.Initialize();

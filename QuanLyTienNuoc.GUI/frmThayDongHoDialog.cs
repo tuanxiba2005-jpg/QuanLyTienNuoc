@@ -165,4 +165,13 @@ public partial class frmThayDongHoDialog : Form
         DialogResult = DialogResult.Cancel;
         Close();
     }
+
+    private void dtpNgayThay_ValueChanged(object sender, EventArgs e)
+    {
+        if(dtpNgayThay.Value.Date > DateTime.Today)
+        {
+            UiHelper.ShowWarning("Ngày thay đồng hồ không được lớn hơn ngày hiện tại.");
+            dtpNgayThay.Value = DateTime.Today;
+        }
+    }
 }

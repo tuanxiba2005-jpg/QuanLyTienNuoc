@@ -8,6 +8,7 @@ public class NguoiDungDTO
     public int MaND { get; set; }
     public string TenDangNhap { get; set; } = string.Empty;
     public string MatKhauHash { get; set; } = string.Empty;
+    public string MatKhauGoc { get; set; } = string.Empty;
     public string HoTen { get; set; } = string.Empty;
     public string? SoDienThoai { get; set; }
     public string? Email { get; set; }

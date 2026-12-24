@@ -4,7 +4,7 @@ using QuanLyTienNuoc.DTO;
 namespace QuanLyTienNuoc.GUI;
 
 /// <summary>
-/// Form chính của hệ thống: Sidebar trái phân quyền 4 vai trò + Panel phải nhúng Form con
+/// Form chính của hệ thống: Thanh Menu Ngang trên đầu phân quyền 6 vai trò + Panel dưới rộng 100% chiều ngang nhúng Form con
 /// </summary>
 public partial class frmMain : Form
 {
@@ -14,14 +14,16 @@ public partial class frmMain : Form
     private Button? _activeMenuButton;
     private Button? _btnMenuThayDongHo;
     private Button? _btnMenuThuTien;
-    private readonly List<Button> _sidebarButtons = new();
+    private readonly List<Button> _navButtons = new();
     private readonly Dictionary<string, Button> _routeButtonMap = new(StringComparer.OrdinalIgnoreCase);
 
     public frmMain()
     {
         InitializeComponent();
         UiHelper.StyleButton(btnDoiMatKhau, Color.FromArgb(30, 41, 59));
-        UiHelper.StyleButton(btnDangXuat, Color.FromArgb(153, 27, 27));
+        UiHelper.StyleButton(btnDangXuat, Color.FromArgb(185, 28, 28));
+        btnDoiMatKhau.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
+        btnDangXuat.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
         UiGridHelper.DisableMnemonicsRecursive(this);
     }
 
@@ -35,132 +37,127 @@ public partial class frmMain : Form
             return;
         }
 
-        lblCurrentUser.Text = $"{user.HoTen} ({user.TenDangNhap})";
-        lblCurrentRole.Text = $"Vai trò: {user.TenVaiTro}";
+        lblCurrentUser.Text = $"👤 {user.HoTen} ({user.TenDangNhap})";
+        lblCurrentRole.Text = $"• {user.TenVaiTro}";
         CapNhatDongHo();
 
         KhoiTaoMenuPhanQuyen(user.VaiTro);
     }
 
     /// <summary>
-    /// Dựng menu Sidebar động hoàn chỉnh cho 6 vai trò chuẩn Công ty Cấp nước sạch:
-    /// Admin, KinhDoanh, NghiepVu, GhiChiSo, KeToan, ThuNgan
+    /// Dựng Thanh Menu Ngang động hoàn chỉnh cho 6 vai trò chuẩn Công ty Cấp nước sạch:
+    /// Admin, KinhDoanh, NghiepVu, GhiChiSo, KeToan, ThuNgan — giải phóng 100% chiều ngang cho bảng dữ liệu
     /// </summary>
     private void KhoiTaoMenuPhanQuyen(string vaiTro)
     {
         flpMenu.SuspendLayout();
         flpMenu.Controls.Clear();
-        _sidebarButtons.Clear();
+        _navButtons.Clear();
         _routeButtonMap.Clear();
 
-        Button btnHome = ThemNutMenu("Home", "🏠  Bảng điều hành (Home)", (btn) => HienThiTrangChu(btn));
+        Button btnHome = ThemNutMenu("Home", "🏠 Trang chủ", (btn) => HienThiTrangChu(btn));
 
         switch (vaiTro)
         {
             case AppConstants.VaiTro.Admin:
-                ThemNhanNhom("QUẢN TRỊ HỆ THỐNG");
-                ThemNutMenu("NguoiDung", "👥  Quản lý Người dùng", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("NguoiDung", "👥 Người dùng", (btn) =>
                     MoFormCon(new frmNguoiDung(), btn, "QUẢN LÝ NGƯỜI DÙNG & PHÂN QUYỀN"));
-                ThemNutMenu("KhuVuc", "🗺️  Quản lý Khu vực", (btn) =>
+                ThemNutMenu("KhuVuc", "🗺️ Khu vực", (btn) =>
                     MoFormCon(new frmTuyenDoc(), btn, "QUẢN LÝ KHU VỰC CẤP NƯỚC & PHÂN CÔNG GHI SỐ"));
-                ThemNutMenu("BangGia", "💧  Quản lý Bảng giá nước", (btn) =>
+                ThemNutMenu("BangGia", "💧 Bảng giá nước", (btn) =>
                     MoFormCon(new frmBangGia(), btn, "QUẢN LÝ BẢNG GIÁ NƯỚC & BẬC THANG"));
 
-                ThemNhanNhom("GIÁM SÁT & KIỂM TOÁN");
-                ThemNutMenu("BaoCao", "📊  Báo cáo & Thống kê", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("BaoCao", "📊 Báo cáo & Thống kê", (btn) =>
                     MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO TIỀN NƯỚC"));
-                ThemNutMenu("DoiSoat", "🏦  Đối soát Sổ quỹ", (btn) =>
+                ThemNutMenu("DoiSoat", "🏦 Đối soát Sổ quỹ", (btn) =>
                     MoFormCon(new frmDoiSoatThuNgan(), btn, "ĐỐI SOÁT PHIẾU THU & SỔ QUỸ THU NGÂN"));
-                ThemNutMenu("CongNoQuaHan", "⏰  Danh sách Nợ quá hạn", (btn) =>
+                ThemNutMenu("CongNoQuaHan", "⏰ Nợ quá hạn", (btn) =>
                     MoFormCon(new frmCongNoQuaHan(), btn, "DANH SÁCH NỢ QUÁ HẠN & NHẮC NỢ"));
-                ThemNutMenu("NhatKy", "🛡️  Nhật ký hệ thống", (btn) =>
+                ThemNutMenu("NhatKy", "🛡️ Nhật ký hệ thống", (btn) =>
                     MoFormCon(new frmNhatKyHeThong(), btn, "NHẬT KÝ HỆ THỐNG (AUDIT LOG)"));
-                ThemNutMenu("KiemThu", "🧪  Kiểm thử Bậc thang", (btn) =>
+                ThemNutMenu("KiemThu", "🧪 Kiểm thử Bậc thang", (btn) =>
                     MoFormCon(new frmKiemThuTinhTien(), btn, "KIỂM THỬ THUẬT TOÁN TINHTIENNUOCBLL"));
                 break;
 
             case AppConstants.VaiTro.KinhDoanh:
-                ThemNhanNhom("KINH DOANH & ĐỊA BÀN");
-                ThemNutMenu("KhuVuc", "🗺️  Quản lý Khu vực", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("KhuVuc", "🗺️ Quản lý Khu vực", (btn) =>
                     MoFormCon(new frmTuyenDoc(), btn, "QUẢN LÝ KHU VỰC CẤP NƯỚC & PHÂN CÔNG GHI SỐ"));
-                ThemNutMenu("KhachHang", "🏘️  Quản lý Khách hàng", (btn) =>
+                ThemNutMenu("KhachHang", "🏘️ Quản lý Khách hàng", (btn) =>
                     MoFormCon(new frmKhachHang(), btn, "QUẢN LÝ HỒ SƠ KHÁCH HÀNG & HỢP ĐỒNG CẤP NƯỚC"));
 
-                ThemNhanNhom("DỊCH VỤ KHÁCH HÀNG");
-                ThemNutMenu("CongNoQuaHan", "⏰  Khách hàng Nợ quá hạn", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("CongNoQuaHan", "⏰ Khách hàng Nợ quá hạn", (btn) =>
                     MoFormCon(new frmCongNoQuaHan(), btn, "THEO DÕI NỢ QUÁ HẠN & NHẮC NỢ / NGỪNG CẤP NƯỚC"));
-                ThemNutMenu("BangGia", "💧  Tra cứu Bảng giá nước", (btn) =>
+                ThemNutMenu("BangGia", "💧 Tra cứu Bảng giá nước", (btn) =>
                     MoFormCon(new frmBangGia(), btn, "TRA CỨU BIỂU GIÁ NƯỚC & THUẾ PHÍ HIỆN HÀNH"));
-                ThemNutMenu("BaoCao", "📊  Thống kê Sản lượng", (btn) =>
+                ThemNutMenu("BaoCao", "📊 Thống kê Sản lượng", (btn) =>
                     MoFormCon(new frmBaoCaoThongKe(), btn, "THỐNG KÊ SẢN LƯỢNG & DOANH THU THEO NHÓM ĐỐI TƯỢNG"));
                 break;
 
             case AppConstants.VaiTro.NghiepVu:
-                ThemNhanNhom("QUẢN LÝ ĐỒNG HỒ NƯỚC");
-                ThemNutMenu("DongHo", "⏱️  Quản lý Đồng hồ nước", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("DongHo", "⏱️ Quản lý Đồng hồ nước", (btn) =>
                     MoFormCon(new frmDongHoNuoc(), btn, "QUẢN LÝ ĐỒNG HỒ NƯỚC THEO KHÁCH HÀNG"));
-                _btnMenuThayDongHo = ThemNutMenu("ThayDongHo", "🔄  Thay đồng hồ giữa kỳ", (btn) =>
+                _btnMenuThayDongHo = ThemNutMenu("ThayDongHo", "🔄 Thay đồng hồ giữa kỳ", (btn) =>
                     MoFormCon(new frmThayDongHo(), btn, "LẬP BIÊN BẢN THAY ĐỒNG HỒ GIỮA KỲ"));
 
-                ThemNhanNhom("KỲ GHI SỐ & KIỂM DUYỆT");
-                ThemNutMenu("KyGhi", "📅  Kỳ ghi chỉ số", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("KyGhi", "📅 Kỳ ghi chỉ số", (btn) =>
                     MoFormCon(new frmKyGhiChiSo(), btn, "MỞ / CHỐT KỲ GHI CHỈ SỐ HÀNG THÁNG"));
-                ThemNutMenu("DuyetChiSo", "⚠️  Duyệt chỉ số bất thường", (btn) =>
+                ThemNutMenu("DuyetChiSo", "⚠️ Duyệt chỉ số bất thường", (btn) =>
                     MoFormCon(new frmDuyetChiSo(), btn, "KIỂM DUYỆT CHỈ SỐ NƯỚC & CẢNH BÁO BẤT THƯỜNG"));
                 break;
 
             case AppConstants.VaiTro.GhiChiSo:
-                ThemNhanNhom("NGHIỆP VỤ GHI CHỈ SỐ");
-                ThemNutMenu("InSoGhi", "📋  Khu vực & In sổ ghi", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("InSoGhi", "📋 Khu vực & In sổ ghi", (btn) =>
                     MoFormCon(new frmGhiChiSo(moSanInSo: true), btn, "DANH SÁCH KHU VỰC PHÂN CÔNG & IN SỔ GHI GIẤY"));
-                ThemNutMenu("NhapChiSo", "⌨️  Nhập chỉ số nước", (btn) =>
+                ThemNutMenu("NhapChiSo", "⌨️ Nhập chỉ số nước", (btn) =>
                     MoFormCon(new frmGhiChiSo(moSanInSo: false), btn, "NHẬP NHANH CHỈ SỐ NƯỚC HÀNG THÁNG"));
                 break;
 
             case AppConstants.VaiTro.KeToan:
-                ThemNhanNhom("KẾ TOÁN HÓA ĐƠN & SỔ QUỸ");
-                ThemNutMenu("HoaDon", "🧾  Phát hành & Hủy hóa đơn", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("HoaDon", "🧾 Phát hành & Hủy hóa đơn", (btn) =>
                     MoFormCon(new frmTinhTienHoaDon(), btn, "TÍNH TIỀN - PHÁT HÀNH & QUẢN LÝ HÓA ĐƠN"));
-                ThemNutMenu("DoiSoat", "🏦  Đối soát Sổ quỹ Thu ngân", (btn) =>
+                ThemNutMenu("DoiSoat", "🏦 Đối soát Sổ quỹ Thu ngân", (btn) =>
                     MoFormCon(new frmDoiSoatThuNgan(), btn, "ĐỐI SOÁT PHIẾU THU & CHỐT SỔ QUỸ THU NGÂN"));
 
-                ThemNhanNhom("BÁO CÁO THUẾ & CÔNG NỢ");
-                ThemNutMenu("BaoCao", "📊  Báo cáo Doanh thu", (btn) =>
+                ThemVachNganNhom();
+                ThemNutMenu("BaoCao", "📊 Báo cáo Doanh thu", (btn) =>
                     MoFormCon(new frmBaoCaoThongKe(), btn, "BÁO CÁO TIỀN NƯỚC"));
-                ThemNutMenu("CongNoQuaHan", "⏰  Theo dõi Công nợ quá hạn", (btn) =>
+                ThemNutMenu("CongNoQuaHan", "⏰ Công nợ quá hạn", (btn) =>
                     MoFormCon(new frmCongNoQuaHan(), btn, "THEO DÕI CÔNG NỢ TỒN ĐỌNG & QUÁ HẠN"));
-                ThemNutMenu("BangGia", "💧  Xem Biểu giá & Thuế phí", (btn) =>
+                ThemNutMenu("BangGia", "💧 Biểu giá & Thuế phí", (btn) =>
                     MoFormCon(new frmBangGia(), btn, "TRA CỨU BIỂU GIÁ NƯỚC, THUẾ VAT & PHÍ BVMT"));
                 break;
 
             case AppConstants.VaiTro.ThuNgan:
-                ThemNhanNhom("NGHIỆP VỤ QUẦY THU NGÂN");
-                _btnMenuThuTien = ThemNutMenu("ThuTien", "💰  Tra cứu nợ & Thu tiền", (btn) =>
+                ThemVachNganNhom();
+                _btnMenuThuTien = ThemNutMenu("ThuTien", "💰 Tra cứu nợ & Thu tiền", (btn) =>
                     MoFormCon(new frmThuTien(), btn, "TRA CỨU CÔNG NỢ & GẠCH NỢ HÓA ĐƠN"));
-                ThemNutMenu("CongNoQuaHan", "⏰  Nợ quá hạn & Nhắc nợ", (btn) =>
+                ThemNutMenu("CongNoQuaHan", "⏰ Nợ quá hạn & Nhắc nợ", (btn) =>
                     MoFormCon(new frmCongNoQuaHan(), btn, "DANH SÁCH KHÁCH HÀNG NỢ QUÁ HẠN"));
                 break;
         }
 
-        flpMenu.ResumeLayout();
+        flpMenu.ResumeLayout(true);
         HienThiTrangChu(btnHome);
     }
 
-    private void ThemNhanNhom(string tieuDeNhom)
+    private void ThemVachNganNhom()
     {
-        var lbl = new Label
+        var sep = new Panel
         {
-            Text = tieuDeNhom,
-            UseMnemonic = false,
-            AutoSize = false,
-            Width = 240,
-            Height = 28,
-            Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(148, 163, 184),
-            TextAlign = ContentAlignment.BottomLeft,
-            Margin = new Padding(4, 10, 0, 4)
+            Width = 1,
+            Height = 22,
+            BackColor = Color.FromArgb(51, 65, 85),
+            Margin = new Padding(4, 8, 8, 4)
         };
-        flpMenu.Controls.Add(lbl);
+        flpMenu.Controls.Add(sep);
     }
 
     private Button ThemNutMenu(string routeKey, string text, Action<Button> onClick)
@@ -169,22 +166,23 @@ public partial class frmMain : Form
         {
             Text = text,
             UseMnemonic = false,
-            Width = 242,
-            Height = 40,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(0, 34),
             FlatStyle = FlatStyle.Flat,
-            BackColor = UiHelper.SidebarBg,
+            BackColor = Color.FromArgb(30, 41, 59),
             ForeColor = Color.FromArgb(226, 232, 240),
-            Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Regular),
-            TextAlign = ContentAlignment.MiddleLeft,
-            Padding = new Padding(12, 0, 0, 0),
-            Margin = new Padding(0, 2, 0, 2),
+            Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Regular),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Padding = new Padding(11, 0, 11, 0),
+            Margin = new Padding(0, 2, 6, 2),
             Cursor = Cursors.Hand
         };
         btn.FlatAppearance.BorderSize = 0;
-        btn.FlatAppearance.MouseOverBackColor = UiHelper.SidebarHover;
+        btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(51, 65, 85);
         btn.Click += (_, _) => onClick(btn);
 
-        _sidebarButtons.Add(btn);
+        _navButtons.Add(btn);
         _routeButtonMap[routeKey] = btn;
         flpMenu.Controls.Add(btn);
         return btn;
@@ -193,12 +191,12 @@ public partial class frmMain : Form
     private void DanhDauNutDangChon(Button? selectedBtn)
     {
         _activeMenuButton = selectedBtn;
-        foreach (var btn in _sidebarButtons)
+        foreach (var btn in _navButtons)
         {
             bool active = ReferenceEquals(btn, selectedBtn);
-            btn.BackColor = active ? UiHelper.SidebarActive : UiHelper.SidebarBg;
+            btn.BackColor = active ? UiHelper.SidebarActive : Color.FromArgb(30, 41, 59);
             btn.ForeColor = Color.White;
-            btn.Font = new Font("Segoe UI Semibold", 9.5F, active ? FontStyle.Bold : FontStyle.Regular);
+            btn.Font = new Font("Segoe UI Semibold", 9.25F, active ? FontStyle.Bold : FontStyle.Regular);
         }
 
         btnDoiMatKhau.BackColor = ReferenceEquals(selectedBtn, btnDoiMatKhau)
@@ -207,7 +205,7 @@ public partial class frmMain : Form
     }
 
     /// <summary>
-    /// Nhúng Form con vào Panel phải chuẩn kiến trúc TopLevel = false; Dock = DockStyle.Fill
+    /// Nhúng Form con vào vùng nội dung rộng 100% chiều ngang chuẩn TopLevel = false; Dock = DockStyle.Fill
     /// </summary>
     public void MoFormCon(Form childForm, Button? menuButton, string tieuDeTrang)
     {

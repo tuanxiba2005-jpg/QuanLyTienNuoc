@@ -499,6 +499,7 @@ partial class frmThayDongHoDialog
         dtpNgayThay.Name = "dtpNgayThay";
         dtpNgayThay.Size = new Size(583, 30);
         dtpNgayThay.TabIndex = 0;
+        dtpNgayThay.ValueChanged += dtpNgayThay_ValueChanged;
         // 
         // lblNgayThay
         // 

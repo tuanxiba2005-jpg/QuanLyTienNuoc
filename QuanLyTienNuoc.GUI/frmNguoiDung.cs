@@ -5,7 +5,7 @@ namespace QuanLyTienNuoc.GUI;
 
 /// <summary>
 /// Form Quản lý Người dùng &amp; Phân quyền mẫu chuẩn phần mềm doanh nghiệp:
-/// - DataGridView rộng 100% chiều ngang hiển thị đầy đủ mọi cột không bị cắt '...'
+/// - DataGridView rộng 100% chiều ngang hiển thị đầy đủ mọi cột (bao gồm cột Mật khẩu cho Admin bật/tắt tra cứu)
 /// - Tích hợp Status Badge bo tròn, Sắp xếp cột (Sort), Phân trang (Pagination) và Xuất Excel (CSV UTF-8 BOM)
 /// - Thao tác Thêm mới / Sửa qua hộp thoại Modal frmNguoiDungDialog (nhấp đúp dòng mở nhanh Sửa)
 /// </summary>
@@ -16,6 +16,7 @@ public partial class frmNguoiDung : Form
     private string _sortProperty = nameof(NguoiDungDTO.MaND);
     private bool _sortAscending = true;
     private bool _isBinding;
+    private bool _hienMatKhau;
 
     private sealed record ComboItem(string Value, string Text);
 
@@ -26,6 +27,7 @@ public partial class frmNguoiDung : Form
         UiGridHelper.ApplyEnterpriseStyle(dgvNguoiDung, readOnly: true);
         UiHelper.StyleButton(btnTimKiem, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnTaiLai, UiHelper.NeutralColor);
+        UiHelper.StyleButton(btnHienMatKhau, Color.FromArgb(79, 70, 229));
         UiHelper.StyleButton(btnThemMoi, UiHelper.SuccessColor);
         UiHelper.StyleButton(btnSua, UiHelper.PrimaryColor);
         UiHelper.StyleButton(btnKhoaMo, UiHelper.WarningColor);
@@ -46,13 +48,13 @@ public partial class frmNguoiDung : Form
         {
             DataPropertyName = nameof(NguoiDungDTO.MaND),
             HeaderText = "Mã ND",
-            FillWeight = 48
+            FillWeight = 46
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.TenDangNhap),
             HeaderText = "Tên đăng nhập",
-            FillWeight = 100,
+            FillWeight = 95,
             DefaultCellStyle = new DataGridViewCellStyle
             {
                 Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
@@ -61,40 +63,47 @@ public partial class frmNguoiDung : Form
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
+            Name = "colMatKhau",
+            DataPropertyName = nameof(NguoiDungDTO.MatKhauGoc),
+            HeaderText = "Mật khẩu",
+            FillWeight = 92
+        });
+        dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
+        {
             DataPropertyName = nameof(NguoiDungDTO.HoTen),
             HeaderText = "Họ và tên nhân viên",
-            FillWeight = 155
+            FillWeight = 145
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.TenVaiTro),
             HeaderText = "Vai trò phân quyền",
-            FillWeight = 155
+            FillWeight = 145
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.SoDienThoai),
             HeaderText = "Số điện thoại",
-            FillWeight = 95
+            FillWeight = 90
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.Email),
             HeaderText = "Email công vụ",
-            FillWeight = 145
+            FillWeight = 135
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             Name = "colTrangThai",
             DataPropertyName = nameof(NguoiDungDTO.TenTrangThai),
             HeaderText = "Trạng thái",
-            FillWeight = 115
+            FillWeight = 110
         });
         dgvNguoiDung.Columns.Add(new DataGridViewTextBoxColumn
         {
             DataPropertyName = nameof(NguoiDungDTO.NgayTao),
             HeaderText = "Ngày tạo",
-            FillWeight = 85,
+            FillWeight = 82,
             DefaultCellStyle = new DataGridViewCellStyle
             {
                 Format = "dd/MM/yyyy",
@@ -104,6 +113,47 @@ public partial class frmNguoiDung : Form
 
         UiGridHelper.ConfigureColumnAlignmentAndSort(dgvNguoiDung, allowSort: true, nameof(NguoiDungDTO.MaND));
         UiGridHelper.AttachStatusBadgePainting(dgvNguoiDung, nameof(NguoiDungDTO.TenTrangThai));
+    }
+
+    private void dgvNguoiDung_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.ColumnIndex < 0)
+            return;
+
+        if (dgvNguoiDung.Columns[e.ColumnIndex].Name == "colMatKhau" && e.CellStyle != null)
+        {
+            if (!_hienMatKhau)
+            {
+                e.Value = "●●●●●●";
+                e.CellStyle.ForeColor = Color.FromArgb(148, 163, 184);
+                e.CellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+            }
+            else
+            {
+                e.CellStyle.ForeColor = Color.FromArgb(15, 118, 110);
+                e.CellStyle.Font = new Font("Consolas", 9.75F, FontStyle.Bold);
+            }
+            e.FormattingApplied = true;
+        }
+    }
+
+    private void btnHienMatKhau_Click(object? sender, EventArgs e)
+    {
+        _hienMatKhau = !_hienMatKhau;
+        if (_hienMatKhau)
+        {
+            btnHienMatKhau.Text = "🙈 Ẩn mật khẩu";
+            btnHienMatKhau.BackColor = Color.FromArgb(15, 118, 110);
+        }
+        else
+        {
+            btnHienMatKhau.Text = "👁 Hiện mật khẩu";
+            btnHienMatKhau.BackColor = Color.FromArgb(79, 70, 229);
+        }
+
+        flpActionsRight.PerformLayout();
+        pnlActionRow.PerformLayout();
+        dgvNguoiDung.Invalidate();
     }
 
     private void KhoiTaoComboBox()
@@ -180,7 +230,6 @@ public partial class frmNguoiDung : Form
         List<NguoiDungDTO> pageItems = pagination.ApplyPaging(_fullFilteredList, resetPage);
         dgvNguoiDung.DataSource = pageItems;
 
-        // Cập nhật mũi tên chỉ hướng sắp xếp trên tiêu đề cột
         foreach (DataGridViewColumn col in dgvNguoiDung.Columns)
         {
             col.HeaderCell.SortGlyphDirection =
@@ -234,6 +283,7 @@ public partial class frmNguoiDung : Form
                 ? "🔒 Đang đăng nhập"
                 : (nd.TrangThai ? "🔒 Khóa tài khoản" : "🔓 Mở khóa tài khoản");
             flpActionsRight.PerformLayout();
+            pnlActionRow.PerformLayout();
         }
         else
         {
@@ -241,6 +291,7 @@ public partial class frmNguoiDung : Form
             btnKhoaMo.Enabled = false;
             btnKhoaMo.Text = "🔒 Khóa tài khoản";
             flpActionsRight.PerformLayout();
+            pnlActionRow.PerformLayout();
         }
     }
 
@@ -396,10 +447,5 @@ public partial class frmNguoiDung : Form
             e.SuppressKeyPress = true;
             btnXuatExcel_Click(sender, EventArgs.Empty);
         }
-    }
-
-    private void pnlToolbar_Paint(object sender, PaintEventArgs e)
-    {
-
     }
 }
